@@ -21,7 +21,22 @@ public sealed class BibleReaderService(AppDbContext db) : IBibleReaderService
         if (languageId.HasValue)
             q = q.Where(x => x.LanguageId == languageId.Value);
         return await q.OrderBy(x => x.Language.Code).ThenBy(x => x.Name)
-            .Select(x => new BibleVersionDto(x.Id, x.LanguageId, x.Code, x.Name, x.Description, x.IsActive))
+            .Select(x => new BibleVersionDto(
+                x.Id,
+                x.LanguageId,
+                x.Code,
+                x.Name,
+                x.Description,
+                x.IsActive,
+                x.LicenseName,
+                x.LicenseUrl,
+                x.SourceName,
+                x.SourceUrl,
+                x.CopyrightNotice,
+                x.AttributionRequired,
+                x.ShareAlikeRequired,
+                x.AllowCommercialUse,
+                x.AllowDerivatives))
             .ToListAsync(ct);
     }
 
@@ -30,7 +45,22 @@ public sealed class BibleReaderService(AppDbContext db) : IBibleReaderService
         var normalized = code.Trim().ToLowerInvariant();
         return await db.BibleVersions.AsNoTracking()
             .Where(x => x.IsActive && x.Code.ToLower() == normalized)
-            .Select(x => new BibleVersionDto(x.Id, x.LanguageId, x.Code, x.Name, x.Description, x.IsActive))
+            .Select(x => new BibleVersionDto(
+                x.Id,
+                x.LanguageId,
+                x.Code,
+                x.Name,
+                x.Description,
+                x.IsActive,
+                x.LicenseName,
+                x.LicenseUrl,
+                x.SourceName,
+                x.SourceUrl,
+                x.CopyrightNotice,
+                x.AttributionRequired,
+                x.ShareAlikeRequired,
+                x.AllowCommercialUse,
+                x.AllowDerivatives))
             .FirstOrDefaultAsync(ct);
     }
 

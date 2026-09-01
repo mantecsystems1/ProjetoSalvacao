@@ -90,6 +90,7 @@ export default function BuscarPage() {
   const result = searchQuery.data;
   const hits = result?.items ?? [];
   const hasMore = result?.hasMore ?? false;
+  const searchUnavailable = result?.isAvailable === false;
 
   const selectedVersion = useMemo(() => {
     const versions = versionsQuery.data ?? [];
@@ -196,15 +197,19 @@ export default function BuscarPage() {
       ) : null}
 
       <div className="space-y-4">
-        {searchQuery.isError ? (
+        {searchQuery.isError || searchUnavailable ? (
           <Card>
             <CardContent>
-              <p className="text-sm text-red-600">Erro ao buscar. Confira a conexão com a API ou tente novamente.</p>
+              <p className="text-sm text-red-600">
+                {searchUnavailable
+                  ? result?.message ?? "Busca temporariamente indisponível."
+                  : "Erro ao buscar. Confira a conexão com a API ou tente novamente."}
+              </p>
             </CardContent>
           </Card>
         ) : null}
 
-        {enabled && !searchQuery.isFetching && hits.length === 0 ? (
+        {enabled && !searchQuery.isFetching && hits.length === 0 && !searchUnavailable ? (
           <Card>
             <CardContent>
               <p className="text-sm text-muted-foreground">Nenhum resultado encontrado para &quot;{debouncedQuery}&quot;.</p>

@@ -69,7 +69,7 @@ export function ChapterReader({
               {version.code}
             </span>
             <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-              {chapterFavoriteCount} favorito(s)
+              {chapterFavoriteCount} favorito(s) local(is)
             </span>
             <Link
               href={`/buscar?version=${encodeURIComponent(version.code)}`}
@@ -79,7 +79,7 @@ export function ChapterReader({
             </Link>
           </div>
           <p className="text-sm leading-7 text-muted-foreground">
-            Favorite versículos individuais para revisitar depois. Navegação entre capítulos ao final da página.
+            Favorite versículos individuais neste dispositivo. Para sincronizar com a conta, use a leitura da rota nova.
           </p>
         </CardContent>
       </Card>

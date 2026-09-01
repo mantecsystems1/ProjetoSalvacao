@@ -76,8 +76,14 @@ public sealed class VerseSearchService(IOptions<MeilisearchOptions> options, ILo
         }
         catch (Exception ex)
         {
-            log.LogWarning(ex, "Meilisearch indisponível; retornando resultados vazios.");
-            return new SearchResultDto(Array.Empty<SearchHitDto>(), page, pageSize, HasMore: false);
+            log.LogWarning(ex, "Meilisearch indisponível ao buscar por {Query}.", q);
+            return new SearchResultDto(
+                Array.Empty<SearchHitDto>(),
+                page,
+                pageSize,
+                HasMore: false,
+                IsAvailable: false,
+                Message: "Busca temporariamente indisponível.");
         }
     }
 

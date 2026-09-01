@@ -11,6 +11,16 @@ public class BibleVersion : Entity
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public bool IsActive { get; set; } = true;
+    public string? LicenseName { get; set; }
+    public string? LicenseUrl { get; set; }
+    public string? SourceName { get; set; }
+    public string? SourceUrl { get; set; }
+    public string? CopyrightNotice { get; set; }
+    public bool AttributionRequired { get; set; }
+    public bool ShareAlikeRequired { get; set; }
+    public bool AllowCommercialUse { get; set; }
+    public bool AllowDerivatives { get; set; }
+    public DateTime? ImportedAtUtc { get; set; }
 
     public ICollection<BookTitle> BookTitles { get; set; } = new List<BookTitle>();
     public ICollection<Verse> Verses { get; set; } = new List<Verse>();

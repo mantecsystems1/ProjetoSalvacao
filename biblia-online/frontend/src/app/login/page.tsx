@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -18,6 +19,11 @@ type AuthResponse = {
   user: { id: string; email: string; displayName: string };
 };
 
+type ApiValidationError = {
+  errors?: { propertyName?: string; errorMessage?: string }[];
+  message?: string;
+};
+
 export default function LoginPage() {
   const router = useRouter();
   const setSession = useAuthStore((s) => s.setSession);
@@ -27,29 +33,59 @@ export default function LoginPage() {
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  function getApiErrorMessage(error: unknown, fallback: string) {
+    if (error instanceof AxiosError) {
+      const data = error.response?.data as ApiValidationError | undefined;
+      const validationMessage = data?.errors?.map((item) => item.errorMessage).filter(Boolean).join(" ");
+
+      return validationMessage || data?.message || fallback;
+    }
+
+    return fallback;
+  }
+
   async function login() {
     setError(null);
+    if (!email.trim() || !password) {
+      setError("Informe email e senha.");
+      return;
+    }
+
     try {
-      const res = await api.post<AuthResponse>("/auth/login", { email, password });
+      const res = await api.post<AuthResponse>("/auth/login", { email: email.trim(), password });
       const data = res.data;
       setSession(data.accessToken, data.expiresAtUtc, data.user);
       router.push("/conta");
       router.refresh();
-    } catch {
-      setError("Não foi possível entrar.");
+    } catch (error) {
+      setError(getApiErrorMessage(error, "Não foi possível entrar."));
     }
   }
 
   async function register() {
     setError(null);
+    if (!email.trim() || !password || !displayName.trim()) {
+      setError("Informe email, senha e nome para criar a conta.");
+      return;
+    }
+
+    if (password.length < 8) {
+      setError("A senha precisa ter pelo menos 8 caracteres.");
+      return;
+    }
+
     try {
-      const res = await api.post<AuthResponse>("/auth/register", { email, password, displayName });
+      const res = await api.post<AuthResponse>("/auth/register", {
+        email: email.trim(),
+        password,
+        displayName: displayName.trim(),
+      });
       const data = res.data;
       setSession(data.accessToken, data.expiresAtUtc, data.user);
       router.push("/conta");
       router.refresh();
-    } catch {
-      setError("Não foi possível registrar (email em uso ou dados inválidos).");
+    } catch (error) {
+      setError(getApiErrorMessage(error, "Não foi possível registrar."));
     }
   }
 

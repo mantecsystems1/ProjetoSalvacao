@@ -1,5 +1,6 @@
 using BibliaOnline.Application.Abstractions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace BibliaOnline.Api.Controllers.V1;
 
@@ -8,10 +9,12 @@ namespace BibliaOnline.Api.Controllers.V1;
 public sealed class VersionsController(IBibleReaderService bible) : ControllerBase
 {
     [HttpGet]
+    [OutputCache(PolicyName = "public-bible")]
     public async Task<IActionResult> List([FromQuery] Guid? languageId, CancellationToken ct)
         => Ok(await bible.GetVersionsAsync(languageId, ct));
 
     [HttpGet("by-code/{code}")]
+    [OutputCache(PolicyName = "public-bible")]
     public async Task<IActionResult> ByCode(string code, CancellationToken ct)
     {
         var v = await bible.GetVersionByCodeAsync(code, ct);
@@ -19,6 +22,7 @@ public sealed class VersionsController(IBibleReaderService bible) : ControllerBa
     }
 
     [HttpGet("{versionId:guid}/books")]
+    [OutputCache(PolicyName = "public-bible")]
     public async Task<IActionResult> Books(Guid versionId, CancellationToken ct)
         => Ok(await bible.GetBooksAsync(versionId, ct));
 }

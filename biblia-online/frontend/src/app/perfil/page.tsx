@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 import { api } from "@/lib/api-client";
 import { useBibleStore } from "@/stores/bible-store";
+import { useAuthStore } from "@/stores/auth-store";
 import type { BibleVersion } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ async function fetchVersions(): Promise<BibleVersion[]> {
 }
 
 export default function ProfilePage() {
+  const user = useAuthStore((state) => state.user);
   const theme = useBibleStore((state) => state.theme);
   const selectedVersionCode = useBibleStore((state) => state.selectedVersionCode);
   const setSelectedVersionCode = useBibleStore((state) => state.setSelectedVersionCode);
@@ -40,9 +42,10 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
       <header className="space-y-3">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">Perfil</p>
-        <h1 className="text-4xl font-semibold tracking-tight">Minha biblioteca</h1>
+        <h1 className="text-4xl font-semibold tracking-tight">Minha biblioteca local</h1>
         <p className="max-w-2xl text-base leading-7 text-muted-foreground">
-          Gerencie o tema, a versão padrão e acompanhe seu histórico de leitura offline.
+          Gerencie tema, versão padrão e histórico salvo neste dispositivo.
+          {user ? " Seus favoritos sincronizados ficam na área da conta." : " Entre para sincronizar favoritos e histórico na conta."}
         </p>
       </header>
 
@@ -79,8 +82,8 @@ export default function ProfilePage() {
                 </select>
               </label>
               <div className="space-y-2">
-                <p className="text-sm font-semibold text-foreground">Favoritos salvos</p>
-                <p className="text-sm text-muted-foreground">{favorites.length} item(s)</p>
+                <p className="text-sm font-semibold text-foreground">Favoritos locais</p>
+                <p className="text-sm text-muted-foreground">{favorites.length} item(s) neste dispositivo</p>
               </div>
             </div>
           </CardContent>
@@ -88,8 +91,8 @@ export default function ProfilePage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Histórico</CardTitle>
-            <CardDescription>Últimos capítulos acessados.</CardDescription>
+          <CardTitle>Histórico</CardTitle>
+          <CardDescription>Últimos capítulos acessados neste dispositivo.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {historyItems.length === 0 ? (
@@ -132,8 +135,8 @@ export default function ProfilePage() {
           <Link href="/favoritos" className={cn(buttonVariants({ variant: "outline" }))}>
             Meus favoritos
           </Link>
-          <Link href="/" className={cn(buttonVariants({ variant: "ghost" }))}>
-            Página inicial
+          <Link href={user ? "/conta" : "/login"} className={cn(buttonVariants({ variant: "ghost" }))}>
+            {user ? "Minha conta" : "Entrar"}
           </Link>
         </CardContent>
       </Card>

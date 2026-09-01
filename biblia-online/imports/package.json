@@ -5,10 +5,12 @@
   "main": "scripts/importer.ts",
   "scripts": {
     "import": "ts-node importer.ts",
+    "validate": "ts-node importer.ts --validate",
     "import-books": "ts-node importer.ts --stage=books",
     "import-chapters": "ts-node importer.ts --stage=chapters",
     "import-verses": "ts-node importer.ts --stage=verses",
-    "build": "tsc"
+    "build": "tsc",
+    "test": "node --test -r ts-node/register parsers.test.ts"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

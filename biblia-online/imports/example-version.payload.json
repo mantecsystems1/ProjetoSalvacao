@@ -2,6 +2,15 @@
   "languageCode": "pt",
   "versionCode": "exemplo-pd",
   "versionName": "Exemplo (substituir por versão real)",
+  "licenseName": "Public Domain ou CC BY-SA 4.0",
+  "licenseUrl": "https://example.com/licenca",
+  "sourceName": "Fonte oficial",
+  "sourceUrl": "https://example.com/fonte",
+  "copyrightNotice": "Informe copyright, marca registrada e atribuição exigida pela fonte.",
+  "attributionRequired": true,
+  "shareAlikeRequired": false,
+  "allowCommercialUse": true,
+  "allowDerivatives": true,
   "books": [
     {
       "canonicalNumber": 1,

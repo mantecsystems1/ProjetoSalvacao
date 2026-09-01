@@ -10,6 +10,7 @@
 **/out/
 **/dist/
 **/coverage/
+imports/raw/**/*.zip
 .DS_Store
 Thumbs.db
 frontend/public/sw.js

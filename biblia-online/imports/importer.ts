@@ -12,18 +12,46 @@ const config = {
 
 const versions: VersionMetadata[] = [
     {
+        code: 'ONBV',
+        name: 'Biblica Open Nova Bíblia Viva 2007',
+        languageCode: 'pt-BR',
+        licenseName: 'CC BY-SA 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+        source: 'eBible.org / Biblica, Inc.',
+        sourceUrl: 'https://ebible.org/details.php?id=poronbv',
+        copyright: 'Biblica® Open Nova Bíblia Viva™ Copyright © 2007, 2010 by Biblica, Inc. Usado com permissão.',
+        attributionRequired: true,
+        shareAlikeRequired: true,
+        allowCommercialUse: true,
+        allowDerivatives: true
+    },
+    {
+        code: 'WEB',
+        name: 'World English Bible',
+        languageCode: 'en',
+        licenseName: 'Public Domain',
+        licenseUrl: 'https://ebible.org/web/',
+        source: 'eBible.org / World English Bible',
+        sourceUrl: 'https://ebible.org/engwebp/',
+        copyright: 'The World English Bible is in the Public Domain. World English Bible is a trademark of eBible.org.',
+        attributionRequired: false,
+        shareAlikeRequired: false,
+        allowCommercialUse: true,
+        allowDerivatives: true
+    },
+    {
         code: 'BSB',
         name: 'Berean Standard Bible',
         languageCode: 'en',
+        licenseName: 'Public Domain',
+        licenseUrl: 'https://berean.bible/terms.htm',
         source: 'berean.bible',
-        copyright: 'Free Bible Hub License'
-    },
-    {
-        code: 'KJV2006',
-        name: 'King James Version 2006',
-        languageCode: 'en',
-        source: 'eBible.org',
-        copyright: 'Public Domain'
+        sourceUrl: 'https://berean.bible/',
+        copyright: 'Berean Standard Bible text is dedicated to the public domain as of 2023-04-30.',
+        attributionRequired: false,
+        shareAlikeRequired: false,
+        allowCommercialUse: true,
+        allowDerivatives: true
     }
 ];
 
@@ -130,6 +158,75 @@ const BOOK_TITLES: Record<string, string> = Object.fromEntries(
     Object.entries(BOOK_MAP).map(([code, slug]) => [code, toBookTitle(slug)])
 );
 
+const BOOK_TITLES_PT: Record<string, string> = {
+    GEN: 'Gênesis',
+    EXO: 'Êxodo',
+    LEV: 'Levítico',
+    NUM: 'Números',
+    DEU: 'Deuteronômio',
+    JOS: 'Josué',
+    JDG: 'Juízes',
+    RUT: 'Rute',
+    '1SA': '1 Samuel',
+    '2SA': '2 Samuel',
+    '1KI': '1 Reis',
+    '2KI': '2 Reis',
+    '1CH': '1 Crônicas',
+    '2CH': '2 Crônicas',
+    EZR: 'Esdras',
+    NEH: 'Neemias',
+    EST: 'Ester',
+    JOB: 'Jó',
+    PSA: 'Salmos',
+    PRO: 'Provérbios',
+    ECC: 'Eclesiastes',
+    SNG: 'Cânticos',
+    ISA: 'Isaías',
+    JER: 'Jeremias',
+    LAM: 'Lamentações',
+    EZK: 'Ezequiel',
+    DAN: 'Daniel',
+    HOS: 'Oseias',
+    JOL: 'Joel',
+    AMO: 'Amós',
+    OBA: 'Obadias',
+    JON: 'Jonas',
+    MIC: 'Miqueias',
+    NAM: 'Naum',
+    HAB: 'Habacuque',
+    ZEP: 'Sofonias',
+    HAG: 'Ageu',
+    ZEC: 'Zacarias',
+    MAL: 'Malaquias',
+    MAT: 'Mateus',
+    MRK: 'Marcos',
+    LUK: 'Lucas',
+    JHN: 'João',
+    ACT: 'Atos',
+    ROM: 'Romanos',
+    '1CO': '1 Coríntios',
+    '2CO': '2 Coríntios',
+    GAL: 'Gálatas',
+    EPH: 'Efésios',
+    PHP: 'Filipenses',
+    COL: 'Colossenses',
+    '1TH': '1 Tessalonicenses',
+    '2TH': '2 Tessalonicenses',
+    '1TI': '1 Timóteo',
+    '2TI': '2 Timóteo',
+    TIT: 'Tito',
+    PHM: 'Filemom',
+    HEB: 'Hebreus',
+    JAS: 'Tiago',
+    '1PE': '1 Pedro',
+    '2PE': '2 Pedro',
+    '1JN': '1 João',
+    '2JN': '2 João',
+    '3JN': '3 João',
+    JUD: 'Judas',
+    REV: 'Apocalipse'
+};
+
 function getRowId(row: any): string {
     return row.Id ?? row.id;
 }
@@ -143,6 +240,87 @@ function toBookTitle(slug: string): string {
                 : part.charAt(0).toUpperCase() + part.slice(1)
         )
         .join(' ');
+}
+
+function getBookTitle(code: string, languageCode: string) {
+    if (languageCode.toLowerCase().startsWith('pt')) {
+        return BOOK_TITLES_PT[code] ?? BOOK_TITLES[code];
+    }
+
+    return BOOK_TITLES[code];
+}
+
+function validateMetadata(metadata: VersionMetadata) {
+    const missing = [
+        ['code', metadata.code],
+        ['name', metadata.name],
+        ['languageCode', metadata.languageCode],
+        ['licenseName', metadata.licenseName],
+        ['source', metadata.source],
+        ['copyright', metadata.copyright]
+    ].filter(([, value]) => !String(value ?? '').trim());
+
+    if (missing.length > 0) {
+        throw new Error(`Metadados obrigatórios ausentes para versão ${metadata.code || '(sem código)'}: ${missing.map(([name]) => name).join(', ')}`);
+    }
+}
+
+function resolveRawFolder(metadata: VersionMetadata) {
+    let rawFolder = path.join(
+        __dirname,
+        'raw',
+        metadata.code.toLowerCase()
+    );
+
+    if (metadata.code === 'BSB') {
+        const subFolder = path.join(rawFolder, 'bsb_usfm');
+        if (fs.existsSync(subFolder)) {
+            rawFolder = subFolder;
+        }
+    }
+
+    return rawFolder;
+}
+
+function readVersionFiles(rawFolder: string) {
+    return fs
+        .readdirSync(rawFolder)
+        .filter(f => f.toLowerCase().endsWith('.usfm'));
+}
+
+function parseVersionFiles(metadata: VersionMetadata, rawFolder: string, files: string[]) {
+    let verses: CanonicalVerse[] = [];
+
+    for (const file of files) {
+        const fullPath = path.join(rawFolder, file);
+        const content = fs.readFileSync(fullPath, 'utf-8');
+        const parsed = BibleParsers.parseUSFM(content, metadata);
+        verses.push(...parsed);
+    }
+
+    return verses;
+}
+
+async function runValidate() {
+    for (const metadata of versions) {
+        validateMetadata(metadata);
+        const rawFolder = resolveRawFolder(metadata);
+
+        if (!fs.existsSync(rawFolder)) {
+            throw new Error(`Pasta não encontrada para ${metadata.code}: ${rawFolder}`);
+        }
+
+        const files = readVersionFiles(rawFolder);
+        const verses = parseVersionFiles(metadata, rawFolder, files);
+        const books = new Set(verses.map(v => v.bookSlug));
+        const chapters = new Set(verses.map(v => `${v.bookSlug}:${v.chapter}`));
+
+        console.log(`${metadata.code}: ${files.length} arquivo(s), ${books.size} livro(s), ${chapters.size} capítulo(s), ${verses.length} versículo(s).`);
+
+        if (books.size < 66 || verses.length < 23000) {
+            throw new Error(`Importação inválida para ${metadata.code}: contagem abaixo do esperado.`);
+        }
+    }
 }
 
 async function runImport() {
@@ -164,22 +342,13 @@ async function runImport() {
     };
 
     try {
+        const importedCodes: string[] = [];
+
         for (const metadata of versions) {
+            validateMetadata(metadata);
             log(`Importando versão ${metadata.code}`);
 
-            let rawFolder = path.join(
-                __dirname,
-                'raw',
-                metadata.code.toLowerCase()
-            );
-
-            // Para BSB, os arquivos estão em uma subpasta
-            if (metadata.code === 'BSB') {
-                const subFolder = path.join(rawFolder, 'bsb_usfm');
-                if (fs.existsSync(subFolder)) {
-                    rawFolder = subFolder;
-                }
-            }
+            const rawFolder = resolveRawFolder(metadata);
 
             if (!fs.existsSync(rawFolder)) {
                 log(`Pasta não encontrada: ${rawFolder}`);
@@ -222,13 +391,25 @@ async function runImport() {
                 const versionRes = await client.query(
                     `
                     INSERT INTO bible_versions
-                    ("Id", "LanguageId", "Code", "Name", "Description", "IsActive")
-                    VALUES ($1, $2, $3, $4, $5, $6)
+                    ("Id", "LanguageId", "Code", "Name", "Description", "IsActive",
+                     "LicenseName", "LicenseUrl", "SourceName", "SourceUrl", "CopyrightNotice",
+                     "AttributionRequired", "ShareAlikeRequired", "AllowCommercialUse", "AllowDerivatives", "ImportedAtUtc")
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
                     ON CONFLICT ("LanguageId", "Code")
                     DO UPDATE SET
                         "Name" = EXCLUDED."Name",
                         "Description" = EXCLUDED."Description",
-                        "IsActive" = EXCLUDED."IsActive"
+                        "IsActive" = EXCLUDED."IsActive",
+                        "LicenseName" = EXCLUDED."LicenseName",
+                        "LicenseUrl" = EXCLUDED."LicenseUrl",
+                        "SourceName" = EXCLUDED."SourceName",
+                        "SourceUrl" = EXCLUDED."SourceUrl",
+                        "CopyrightNotice" = EXCLUDED."CopyrightNotice",
+                        "AttributionRequired" = EXCLUDED."AttributionRequired",
+                        "ShareAlikeRequired" = EXCLUDED."ShareAlikeRequired",
+                        "AllowCommercialUse" = EXCLUDED."AllowCommercialUse",
+                        "AllowDerivatives" = EXCLUDED."AllowDerivatives",
+                        "ImportedAtUtc" = EXCLUDED."ImportedAtUtc"
                     RETURNING "Id"
                     `,
                     [
@@ -237,22 +418,30 @@ async function runImport() {
                         metadata.code,
                         metadata.name,
                         `Source: ${metadata.source}`,
-                        true
+                        true,
+                        metadata.licenseName,
+                        metadata.licenseUrl ?? null,
+                        metadata.source,
+                        metadata.sourceUrl ?? null,
+                        metadata.copyright,
+                        metadata.attributionRequired,
+                        metadata.shareAlikeRequired,
+                        metadata.allowCommercialUse,
+                        metadata.allowDerivatives,
+                        new Date()
                     ]
                 );
 
                 const versionId = getRowId(versionRes.rows[0]);
 
-                const files = fs
-                    .readdirSync(rawFolder)
-                    .filter(f => f.toLowerCase().endsWith('.usfm'));
+                const files = readVersionFiles(rawFolder);
 
                 const bookIds: Record<string, string> = {};
 
                 for (let index = 0; index < BOOK_CODES_IN_ORDER.length; index++) {
                     const code = BOOK_CODES_IN_ORDER[index];
                     const slug = BOOK_MAP[code];
-                    const title = BOOK_TITLES[code];
+                    const title = getBookTitle(code, metadata.languageCode);
                     const canonicalNumber = index + 1;
 
                     const bookInsertId = randomUUID();
@@ -281,24 +470,14 @@ async function runImport() {
                     );
                 }
 
-                let verses: CanonicalVerse[] = [];
-
-                for (const file of files) {
-                    const fullPath = path.join(rawFolder, file);
-
-                    log(`Lendo ${file}`);
-
-                    const content = fs.readFileSync(fullPath, 'utf-8');
-
-                    const parsed = BibleParsers.parseUSFM(
-                        content,
-                        metadata
-                    );
-
-                    verses.push(...parsed);
-                }
+                const verses = parseVersionFiles(metadata, rawFolder, files);
 
                 log(`Total de versículos: ${verses.length}`);
+
+                await client.query(
+                    'DELETE FROM verses WHERE "BibleVersionId" = $1',
+                    [versionId]
+                );
 
                 for (const v of verses) {
                     const bookId = bookIds[v.bookSlug];
@@ -328,6 +507,7 @@ async function runImport() {
                 }
 
                 await client.query('COMMIT');
+                importedCodes.push(metadata.code);
 
                 log(`Versão ${metadata.code} importada.`);
             } catch (err) {
@@ -337,10 +517,27 @@ async function runImport() {
             }
         }
 
+        if (importedCodes.length === versions.length) {
+            await client.query(
+                'UPDATE bible_versions SET "IsActive" = false WHERE NOT ("Code" = ANY($1::text[]))',
+                [importedCodes]
+            );
+            log(`Versões fora do catálogo atual desativadas: ${importedCodes.join(', ')} permanecem ativas.`);
+        } else {
+            log('Nem todas as versões foram importadas; versões antigas não foram desativadas.');
+        }
+
         log('Importação finalizada.');
     } finally {
         await client.end();
     }
 }
 
-runImport();
+if (process.argv.includes('--validate')) {
+    runValidate().catch((err) => {
+        console.error(err);
+        process.exitCode = 1;
+    });
+} else {
+    runImport();
+}

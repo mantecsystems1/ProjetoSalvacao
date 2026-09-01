@@ -13,6 +13,15 @@ export type BibleVersion = {
   name: string;
   description?: string | null;
   isActive: boolean;
+  licenseName?: string | null;
+  licenseUrl?: string | null;
+  sourceName?: string | null;
+  sourceUrl?: string | null;
+  copyrightNotice?: string | null;
+  attributionRequired: boolean;
+  shareAlikeRequired: boolean;
+  allowCommercialUse: boolean;
+  allowDerivatives: boolean;
 };
 
 export type BookListItem = {
@@ -54,6 +63,8 @@ export type SearchResult = {
   page: number;
   pageSize: number;
   hasMore: boolean;
+  isAvailable: boolean;
+  message?: string | null;
 };
 
 export type Favorite = {

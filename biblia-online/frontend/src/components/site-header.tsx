@@ -131,6 +131,9 @@ export function SiteHeader() {
           <Link href="/perfil" className={cn(buttonVariants({ variant: "ghost" }))}>
             Perfil
           </Link>
+          <Link href="/licencas" className={cn(buttonVariants({ variant: "ghost" }))}>
+            Licenças
+          </Link>
           <span className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "rounded-full px-3 py-1 text-xs")}>{isOnline ? "Online" : "Offline"}</span>
           {installPromptEvent ? (
             <button onClick={installApp} className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>

@@ -1,5 +1,6 @@
 using BibliaOnline.Application.Abstractions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace BibliaOnline.Api.Controllers.V1;
 
@@ -8,6 +9,7 @@ namespace BibliaOnline.Api.Controllers.V1;
 public sealed class LanguagesController(IBibleReaderService bible) : ControllerBase
 {
     [HttpGet]
+    [OutputCache(PolicyName = "public-bible")]
     public async Task<IActionResult> List(CancellationToken ct)
         => Ok(await bible.GetLanguagesAsync(ct));
 }

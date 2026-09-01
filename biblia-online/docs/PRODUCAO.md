@@ -1,0 +1,89 @@
+# Guia de Produção
+
+Este guia resume o mínimo operacional para publicar o projeto com segurança.
+
+## Antes do deploy
+
+- Definir `ASPNETCORE_ENVIRONMENT=Production`.
+- Definir `ConnectionStrings__Postgres` apontando para o PostgreSQL de produção.
+- Definir `Jwt__SigningKey` com valor forte, secreto e diferente do exemplo.
+- Definir `Jwt__AdminEmails__0` com o email do administrador inicial.
+- Definir `Meilisearch__Url` e `Meilisearch__ApiKey` com chave real.
+- Definir `Cors__Origins__0` com a URL pública do frontend.
+- Manter `Swagger__Enabled=false`, salvo em ambiente protegido.
+
+## Banco de dados
+
+O schema oficial vem das migrations em `backend/src/BibliaOnline.Infrastructure/Persistence/Migrations`.
+
+Ordem recomendada:
+
+1. Aplicar migrations EF no PostgreSQL.
+2. Rodar o importador em `imports`.
+3. Reindexar o Meilisearch com conta admin.
+4. Validar `/health` e `/health/db`.
+
+## Conteúdo bíblico
+
+Versões preparadas:
+
+- `ONBV`: português, CC BY-SA 4.0, exige atribuição e compartilhamento pela mesma licença.
+- `WEB`: inglês, domínio público.
+- `BSB`: inglês, domínio público.
+
+Antes de publicar, confirme se a página `/licencas` está acessível e se cada versão importada exibe licença, fonte e aviso de direitos.
+
+## Pós-deploy
+
+- Verificar login e criação de conta.
+- Verificar leitura de capítulo em `/read/{versionCode}/{bookSlug}/{chapter}`.
+- Verificar favoritos e histórico autenticados.
+- Verificar busca com Meilisearch ativo.
+- Verificar que `/api/v1/admin/search/reindex` exige usuário admin.
+- Verificar que Swagger não fica público por padrão.
+
+## Deploy automático
+
+O workflow `.github/workflows/deploy-biblia.yml` faz deploy automático da stack `biblia` no servidor com runner self-hosted quando há push na branch `main`.
+
+O runner do servidor foi encontrado apontando para a organização `mantecsystems1`; portanto este workflow precisa estar no repositório usado por esse runner para disparar automaticamente.
+
+Fluxo executado:
+
+1. Testes do backend.
+2. Validação, lint e build do frontend.
+3. Testes, build e validação do importador bíblico.
+4. Build das imagens `mantecsystems/biblia-api:${GITHUB_SHA}` e `mantecsystems/biblia-web:${GITHUB_SHA}`.
+5. Push das imagens para o registry.
+6. Sincronização de `biblia-online/imports` para `/opt/biblia/imports`.
+7. Atualização das imagens em `/home/lemuel/stacks/05-apps/biblia/biblia.yml`.
+8. `docker stack deploy --with-registry-auth`.
+9. Execução controlada do serviço `biblia_importer`.
+10. Reinício da API para reindexar o Meilisearch após a importação.
+
+Secrets recomendados no GitHub:
+
+- `DOCKERHUB_USERNAME`
+- `DOCKERHUB_TOKEN`
+
+Se esses secrets não forem definidos, o workflow tentará usar a autenticação Docker já existente no servidor.
+
+## Validação local
+
+A importação end-to-end foi validada em PostgreSQL local via Docker em 2026-09-01. Para repetir:
+
+```bash
+docker compose up -d postgres meilisearch
+cd imports
+npm run validate
+npm run import
+```
+
+Resultado esperado:
+
+- `ONBV`: 31105 versículos.
+- `WEB`: 31103 versículos.
+- `BSB`: 30969 versículos.
+- Meilisearch: 93177 documentos ativos após reindexação.
+
+Depois, faça login com um email presente em `Jwt__AdminEmails` e acione a reindexação administrativa quando precisar reconstruir a busca.

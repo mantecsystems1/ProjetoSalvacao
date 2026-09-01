@@ -2,14 +2,37 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { fetchAccountFavorites, removeAccountFavorite as deleteAccountFavorite } from "@/lib/user-library-api";
+import { useAuthStore } from "@/stores/auth-store";
 import { useBibleStore } from "@/stores/bible-store";
 import { cn } from "@/lib/utils";
 
 export default function FavoritesPage() {
-  const favorites = useBibleStore((state) => state.favorites);
-  const removeFavorite = useBibleStore((state) => state.removeFavorite);
+  const user = useAuthStore((state) => state.user);
+  const queryClient = useQueryClient();
+  const localFavorites = useBibleStore((state) => state.favorites);
+  const removeLocalFavorite = useBibleStore((state) => state.removeFavorite);
+
+  const accountFavoritesQuery = useQuery({
+    queryKey: ["me", "favorites"],
+    queryFn: fetchAccountFavorites,
+    enabled: !!user,
+  });
+
+  const removeAccountFavorite = useMutation({
+    mutationFn: async (favoriteId: string) => {
+      await deleteAccountFavorite(favoriteId);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["me", "favorites"] }),
+  });
+
+  const favorites = useMemo(
+    () => (user ? (accountFavoritesQuery.data ?? []) : localFavorites),
+    [accountFavoritesQuery.data, localFavorites, user],
+  );
 
   const sortedFavorites = useMemo(
     () => [...favorites].sort((a, b) => b.createdAtUtc.localeCompare(a.createdAtUtc)),
@@ -22,14 +45,37 @@ export default function FavoritesPage() {
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">Favoritos</p>
         <h1 className="text-4xl font-semibold tracking-tight">Versículos salvos</h1>
         <p className="max-w-2xl text-base leading-7 text-muted-foreground">
-          Acesse seus versículos favoritos mesmo offline. Toque nos corações durante a leitura para salvar.
+          {user
+            ? "Favoritos sincronizados com sua conta. Eles acompanham você ao entrar em outro dispositivo."
+            : "Favoritos locais deste dispositivo. Entre para salvar e sincronizar seus versículos na conta."}
         </p>
+        {!user ? (
+          <Link href="/login" className={cn(buttonVariants({ size: "sm", variant: "outline" }))}>
+            Entrar para sincronizar
+          </Link>
+        ) : null}
       </header>
 
-      {sortedFavorites.length === 0 ? (
+      {accountFavoritesQuery.isError ? (
         <Card>
           <CardContent>
-            <p className="text-sm text-muted-foreground">Você ainda não salvou nenhum favorito.</p>
+            <p className="text-sm text-red-600">Não foi possível carregar os favoritos da conta agora.</p>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {accountFavoritesQuery.isLoading ? (
+        <Card>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">Carregando favoritos...</p>
+          </CardContent>
+        </Card>
+      ) : sortedFavorites.length === 0 ? (
+        <Card>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              {user ? "Você ainda não salvou favoritos na conta." : "Você ainda não salvou favoritos neste dispositivo."}
+            </p>
           </CardContent>
         </Card>
       ) : (
@@ -49,7 +95,7 @@ export default function FavoritesPage() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Link
-                    href={`/${encodeURIComponent(favorite.bookSlug)}/${favorite.chapterNumber}?version=${encodeURIComponent(favorite.versionCode)}`}
+                    href={`/read/${encodeURIComponent(favorite.versionCode)}/${encodeURIComponent(favorite.bookSlug)}/${favorite.chapterNumber}`}
                     className={cn(buttonVariants({ size: "sm" }))}
                   >
                     Ler capítulo
@@ -57,7 +103,14 @@ export default function FavoritesPage() {
                   <button
                     type="button"
                     className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
-                    onClick={() => removeFavorite(favorite.id)}
+                    disabled={removeAccountFavorite.isPending}
+                    onClick={() => {
+                      if (user) {
+                        removeAccountFavorite.mutate(favorite.id);
+                      } else {
+                        removeLocalFavorite(favorite.id);
+                      }
+                    }}
                   >
                     Remover
                   </button>
