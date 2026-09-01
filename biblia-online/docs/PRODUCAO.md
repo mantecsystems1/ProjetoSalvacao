@@ -61,12 +61,10 @@ Fluxo executado:
 9. Execução controlada do serviço `biblia_importer`.
 10. Reinício da API para reindexar o Meilisearch após a importação.
 
-Secrets recomendados no GitHub:
+Secrets usados no GitHub:
 
-- `DOCKERHUB_USERNAME`
-- `DOCKERHUB_TOKEN`
-
-Se esses secrets não forem definidos, o workflow tentará usar a autenticação Docker já existente no servidor.
+- `DOCKER_USER`
+- `DOCKER_PASSWORD`
 
 ## Validação local
 
