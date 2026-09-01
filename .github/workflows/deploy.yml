@@ -1,86 +1,85 @@
 name: Deploy Biblia Online
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
+    paths:
+      - "biblia-online/**"
+      - ".github/workflows/deploy.yml"
+
+concurrency:
+  group: deploy-biblia-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
+    name: Deploy produção
+    timeout-minutes: 60
     runs-on: [self-hosted, prod]
 
-    steps:
+    defaults:
+      run:
+        shell: bash
 
-      - name: Checkout
+    env:
+      API_IMAGE_REPO: mantecsystems/biblia-api
+      WEB_IMAGE_REPO: mantecsystems/biblia-web
+      DOMAIN: biblia.portalmantec.com.br
+      STACK_NAME: biblia
+      STACK_DIR: /home/lemuel/stacks/05-apps/biblia
+      IMPORTS_DIR: /opt/biblia/imports
+      IMAGE_TAG: ${{ github.sha }}
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME || secrets.DOCKER_USER }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN || secrets.DOCKER_PASSWORD }}
+
+    steps:
+      - name: Baixar código
         uses: actions/checkout@v4
 
-      # =====================================
-      # LOGIN DOCKER HUB
-      # =====================================
+      - name: Preparar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Testar backend
+        working-directory: biblia-online/backend
+        run: |
+          dotnet restore BibliaOnline.sln
+          dotnet test BibliaOnline.sln --no-restore --configuration Release
+
+      - name: Validar frontend
+        working-directory: biblia-online/frontend
+        env:
+          NEXT_PUBLIC_API_URL: https://biblia.portalmantec.com.br
+          NEXT_PUBLIC_SITE_URL: https://biblia.portalmantec.com.br
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: Validar importador bíblico
+        working-directory: biblia-online/imports
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm run validate
+
       - name: Login Docker Hub
-        working-directory: ./biblia-online
-        run: |
-          echo "${{ secrets.DOCKER_PASSWORD }}" | docker login \
-          -u "${{ secrets.DOCKER_USER }}" \
-          --password-stdin
+        uses: docker/login-action@v3
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
 
-      # =====================================
-      # BUILD API
-      # =====================================
-      - name: Build API
-        working-directory: ./biblia-online
-        run: |
-          docker build \
-            -f docker/backend.Dockerfile \
-            -t ${{ secrets.DOCKER_USER }}/biblia-api:latest \
-            .
-
-      # =====================================
-      # PUSH API
-      # =====================================
-      - name: Push API
-        working-directory: ./biblia-online
-        run: |
-          docker push ${{ secrets.DOCKER_USER }}/biblia-api:latest
-
-      # =====================================
-      # BUILD WEB
-      # =====================================
-      - name: Build WEB
-        working-directory: ./biblia-online
-        run: |
-          docker build \
-            -f docker/frontend.Dockerfile \
-            --build-arg NEXT_PUBLIC_API_URL=https://biblia.portalmantec.com.br \
-            --build-arg NEXT_PUBLIC_SITE_URL=https://biblia.portalmantec.com.br \
-            -t ${{ secrets.DOCKER_USER }}/biblia-web:latest \
-            .
-
-      # =====================================
-      # PUSH WEB
-      # =====================================
-      - name: Push WEB
-        working-directory: ./biblia-online
-        run: |
-          docker push ${{ secrets.DOCKER_USER }}/biblia-web:latest
-
-      # =====================================
-      # DEPLOY STACK
-      # =====================================
-      - name: Deploy Stack
-        run: |
-
-          docker pull ${{ secrets.DOCKER_USER }}/biblia-api:latest
-
-          docker pull ${{ secrets.DOCKER_USER }}/biblia-web:latest
-
-          cd ~/stacks/05-apps/biblia
-
-          set -a
-          source .env
-          set +a
-
-          docker stack deploy \
-            --with-registry-auth \
-            -c biblia.yml \
-            biblia
+      - name: Deploy da stack Bíblia
+        run: bash ./biblia-online/scripts/deploy-biblia-swarm.sh

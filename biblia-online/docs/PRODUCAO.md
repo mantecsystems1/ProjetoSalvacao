@@ -44,7 +44,7 @@ Antes de publicar, confirme se a página `/licencas` está acessível e se cada 
 
 ## Deploy automático
 
-O workflow `.github/workflows/deploy-biblia.yml` faz deploy automático da stack `biblia` no servidor com runner self-hosted quando há push na branch `main`.
+O workflow `.github/workflows/deploy.yml` faz deploy automático da stack `biblia` no servidor com runner self-hosted quando há push na branch `main`.
 
 O runner do servidor foi encontrado apontando para a organização `mantecsystems1`; portanto este workflow precisa estar no repositório usado por esse runner para disparar automaticamente.
 
