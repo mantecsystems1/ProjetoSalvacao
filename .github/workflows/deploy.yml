@@ -29,6 +29,7 @@ jobs:
     env:
       API_IMAGE_REPO: mantecsystems/biblia-api
       WEB_IMAGE_REPO: mantecsystems/biblia-web
+      IMPORTER_IMAGE_REPO: mantecsystems/biblia-importer
       DOMAIN: biblia.portalmantec.com.br
       STACK_NAME: biblia
       STACK_DIR: /home/lemuel/stacks/05-apps/biblia

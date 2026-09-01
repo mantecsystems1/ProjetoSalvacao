@@ -267,7 +267,7 @@ function validateMetadata(metadata: VersionMetadata) {
 
 function resolveRawFolder(metadata: VersionMetadata) {
     let rawFolder = path.join(
-        __dirname,
+        process.env.IMPORTS_DIR || __dirname,
         'raw',
         metadata.code.toLowerCase()
     );
@@ -328,8 +328,11 @@ async function runImport() {
 
     await client.connect();
 
+    const outputDir = path.join(process.env.IMPORTS_DIR || __dirname, 'output');
+    fs.mkdirSync(outputDir, { recursive: true });
+
     const logStream = fs.createWriteStream(
-        path.join(__dirname, 'output/import.log'),
+        path.join(outputDir, 'import.log'),
         { flags: 'a' }
     );
 

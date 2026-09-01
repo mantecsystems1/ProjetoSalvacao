@@ -12,11 +12,13 @@ DOMAIN="${DOMAIN:-biblia.portalmantec.com.br}"
 
 API_IMAGE_REPO="${API_IMAGE_REPO:-mantecsystems/biblia-api}"
 WEB_IMAGE_REPO="${WEB_IMAGE_REPO:-mantecsystems/biblia-web}"
+IMPORTER_IMAGE_REPO="${IMPORTER_IMAGE_REPO:-mantecsystems/biblia-importer}"
 IMAGE_TAG="${IMAGE_TAG:-$(git -C "$REPO_DIR" rev-parse --short=12 HEAD)}"
 DRY_RUN="${DRY_RUN:-false}"
 
 API_IMAGE="$API_IMAGE_REPO:$IMAGE_TAG"
 WEB_IMAGE="$WEB_IMAGE_REPO:$IMAGE_TAG"
+IMPORTER_IMAGE="$IMPORTER_IMAGE_REPO:$IMAGE_TAG"
 
 log() {
   printf '[deploy-biblia] %s\n' "$*"
@@ -111,7 +113,7 @@ sync_imports() {
 
 patch_stack_file() {
   log "atualizando referências da stack $STACK_FILE"
-  python3 - "$STACK_FILE" "$API_IMAGE" "$WEB_IMAGE" "$DOMAIN" <<'PY'
+  python3 - "$STACK_FILE" "$API_IMAGE" "$WEB_IMAGE" "$IMPORTER_IMAGE" "$DOMAIN" <<'PY'
 from pathlib import Path
 import re
 import sys
@@ -119,7 +121,8 @@ import sys
 path = Path(sys.argv[1])
 api_image = sys.argv[2]
 web_image = sys.argv[3]
-domain = sys.argv[4]
+importer_image = sys.argv[4]
+domain = sys.argv[5]
 
 text = path.read_text()
 text = re.sub(r"(?m)^(\s*api:\n(?:.*\n)*?\s*image:\s*).+$", rf"\g<1>{api_image}", text, count=1)
@@ -134,16 +137,27 @@ text = re.sub(
 
 start = text.index("  importer:\n")
 end = text.index("\n\nnetworks:", start)
-block = text[start:end]
-block = re.sub(r"(?m)^(\s*)replicas:\s*\d+\s*$", r"\g<1>replicas: 0", block, count=1)
-if "- node.hostname == mantec" not in block:
-    block = block.replace("          - node.role == manager\n", "          - node.role == manager\n          - node.hostname == mantec\n")
-if "restart_policy:" not in block:
-    block = block.replace(
-        "      placement:\n",
-        "      restart_policy:\n        condition: none\n      placement:\n",
-        1,
-    )
+block = f"""  importer:
+    image: {importer_image}
+
+    networks:
+      - biblia_internal
+
+    environment:
+      DATABASE_URL: postgresql://biblia:${{POSTGRES_PASSWORD}}@postgres:5432/biblia_online
+      IMPORTS_DIR: /imports
+
+    volumes:
+      - /opt/biblia/imports:/imports
+
+    deploy:
+      replicas: 0
+      restart_policy:
+        condition: none
+      placement:
+        constraints:
+          - node.role == manager
+          - node.hostname == mantec"""
 text = text[:start] + block + text[end:]
 
 path.write_text(text)
@@ -159,6 +173,7 @@ load_stack_env() {
 
 require_file "$PROJECT_DIR/docker/backend.Dockerfile"
 require_file "$PROJECT_DIR/docker/frontend.Dockerfile"
+require_file "$PROJECT_DIR/docker/importer.Dockerfile"
 require_file "$PROJECT_DIR/imports/importer.ts"
 require_file "$STACK_FILE"
 require_file "$STACK_DIR/.env"
@@ -180,14 +195,19 @@ docker build \
   -t "$WEB_IMAGE_REPO:latest" \
   "$PROJECT_DIR"
 
+log "build Importer: $IMPORTER_IMAGE"
+docker build -f "$PROJECT_DIR/docker/importer.Dockerfile" -t "$IMPORTER_IMAGE" -t "$IMPORTER_IMAGE_REPO:latest" "$PROJECT_DIR"
+
 log "publicando imagens"
 if [ "$DRY_RUN" = "true" ]; then
   log "DRY_RUN=true: pulando push das imagens"
 else
   docker push "$API_IMAGE"
   docker push "$WEB_IMAGE"
+  docker push "$IMPORTER_IMAGE"
   docker push "$API_IMAGE_REPO:latest"
   docker push "$WEB_IMAGE_REPO:latest"
+  docker push "$IMPORTER_IMAGE_REPO:latest"
 fi
 
 if [ "$DRY_RUN" = "true" ]; then

@@ -53,13 +53,15 @@ Fluxo executado:
 1. Testes do backend.
 2. Validação, lint e build do frontend.
 3. Testes, build e validação do importador bíblico.
-4. Build das imagens `mantecsystems/biblia-api:${GITHUB_SHA}` e `mantecsystems/biblia-web:${GITHUB_SHA}`.
+4. Build das imagens `mantecsystems/biblia-api:${GITHUB_SHA}`, `mantecsystems/biblia-web:${GITHUB_SHA}` e `mantecsystems/biblia-importer:${GITHUB_SHA}`.
 5. Push das imagens para o registry.
 6. Sincronização de `biblia-online/imports` para `/opt/biblia/imports`.
 7. Atualização das imagens em `/home/lemuel/stacks/05-apps/biblia/biblia.yml`.
 8. `docker stack deploy --with-registry-auth`.
 9. Execução controlada do serviço `biblia_importer`.
 10. Reinício da API para reindexar o Meilisearch após a importação.
+
+O serviço `biblia_importer` usa uma imagem própria com dependências já instaladas e TypeScript compilado. Ele não executa `npm install` dentro da stack de produção.
 
 Secrets usados no GitHub:
 
