@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/app/providers";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { getSiteUrl } from "@/lib/env";
 
 export const metadata: Metadata = {
@@ -50,12 +51,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
-      <body className="min-h-dvh bg-background font-sans antialiased">
+      <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased selection:bg-amber-500/20 selection:text-amber-700 dark:selection:text-amber-300">
         <Providers>
           <SiteHeader />
-          <main>{children}</main>
+          <main className="flex-1">{children}</main>
+          <SiteFooter />
         </Providers>
       </body>
     </html>
   );
 }
+

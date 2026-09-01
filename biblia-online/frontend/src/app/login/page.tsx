@@ -4,12 +4,12 @@ import Link from "next/link";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BookOpen, KeyRound, User, Mail, Sparkles, ArrowLeft } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { api } from "@/lib/api-client";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -28,118 +28,193 @@ export default function LoginPage() {
   const router = useRouter();
   const setSession = useAuthStore((s) => s.setSession);
 
+  const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  function getApiErrorMessage(error: unknown, fallback: string) {
-    if (error instanceof AxiosError) {
-      const data = error.response?.data as ApiValidationError | undefined;
+  function getApiErrorMessage(err: unknown, fallback: string) {
+    if (err instanceof AxiosError) {
+      const data = err.response?.data as ApiValidationError | undefined;
       const validationMessage = data?.errors?.map((item) => item.errorMessage).filter(Boolean).join(" ");
-
       return validationMessage || data?.message || fallback;
     }
-
     return fallback;
   }
 
-  async function login() {
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
     setError(null);
+
     if (!email.trim() || !password) {
       setError("Informe email e senha.");
       return;
     }
 
-    try {
-      const res = await api.post<AuthResponse>("/auth/login", { email: email.trim(), password });
-      const data = res.data;
-      setSession(data.accessToken, data.expiresAtUtc, data.user);
-      router.push("/conta");
-      router.refresh();
-    } catch (error) {
-      setError(getApiErrorMessage(error, "Não foi possível entrar."));
-    }
-  }
-
-  async function register() {
-    setError(null);
-    if (!email.trim() || !password || !displayName.trim()) {
-      setError("Informe email, senha e nome para criar a conta.");
+    if (mode === "register" && !displayName.trim()) {
+      setError("Informe seu nome para criar a conta.");
       return;
     }
 
-    if (password.length < 8) {
+    if (mode === "register" && password.length < 8) {
       setError("A senha precisa ter pelo menos 8 caracteres.");
       return;
     }
 
+    setLoading(true);
+
     try {
-      const res = await api.post<AuthResponse>("/auth/register", {
-        email: email.trim(),
-        password,
-        displayName: displayName.trim(),
-      });
-      const data = res.data;
-      setSession(data.accessToken, data.expiresAtUtc, data.user);
-      router.push("/conta");
+      if (mode === "login") {
+        const res = await api.post<AuthResponse>("/auth/login", { email: email.trim(), password });
+        const data = res.data;
+        setSession(data.accessToken, data.expiresAtUtc, data.user);
+      } else {
+        const res = await api.post<AuthResponse>("/auth/register", {
+          email: email.trim(),
+          password,
+          displayName: displayName.trim(),
+        });
+        const data = res.data;
+        setSession(data.accessToken, data.expiresAtUtc, data.user);
+      }
+
+      router.push("/perfil");
       router.refresh();
-    } catch (error) {
-      setError(getApiErrorMessage(error, "Não foi possível registrar."));
+    } catch (err) {
+      setError(getApiErrorMessage(err, mode === "login" ? "Não foi possível entrar." : "Não foi possível registrar."));
+    } finally {
+      setLoading(false);
     }
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-6 px-4 py-10">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Entrar</h1>
-        <p className="text-muted-foreground">
-          JWT emitido pela API (.NET). Sem Firebase e sem APIs pagas.
+    <div className="mx-auto max-w-md space-y-6 px-4 py-12">
+      {/* Brand Header */}
+      <div className="text-center space-y-3">
+        <Link href="/" className="inline-flex items-center gap-2 group">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 ring-1 ring-amber-500/30 dark:text-amber-400">
+            <BookOpen className="size-5" />
+          </div>
+          <span className="font-display text-2xl font-bold tracking-tight text-foreground">
+            Bíblia <span className="text-amber-600 dark:text-amber-400">Online</span>
+          </span>
+        </Link>
+        <p className="text-xs uppercase tracking-widest text-amber-700 dark:text-amber-300 font-semibold">
+          Sua Conta Pessoal
         </p>
-      </header>
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Acesso</CardTitle>
-          <CardDescription>Use email e senha.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Senha</Label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-
-          <div className="flex gap-2">
-            <Button type="button" onClick={login}>
+      <Card className="border-amber-500/25 bg-card/80 shadow-xl backdrop-blur-sm">
+        <CardHeader className="space-y-3 text-center pb-2">
+          {/* Mode Switcher */}
+          <div className="grid grid-cols-2 rounded-xl bg-muted/60 p-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => { setMode("login"); setError(null); }}
+              className={cn(
+                "rounded-lg py-2 transition",
+                mode === "login" ? "bg-background text-foreground shadow-2xs font-bold" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
               Entrar
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMode("register"); setError(null); }}
+              className={cn(
+                "rounded-lg py-2 transition",
+                mode === "register" ? "bg-background text-foreground shadow-2xs font-bold" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Criar Conta
+            </button>
+          </div>
+
+          <CardTitle className="font-display text-2xl font-bold pt-2">
+            {mode === "login" ? "Acessar sua Conta" : "Criar Nova Conta"}
+          </CardTitle>
+          <CardDescription className="text-xs">
+            {mode === "login"
+              ? "Entre para sincronizar seus favoritos e histórico de leitura."
+              : "Crie uma conta para salvar seus trechos marcados em nuvem."}
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === "register" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="displayName" className="text-xs font-semibold text-muted-foreground">Seu Nome</Label>
+                <div className="relative">
+                  <Input
+                    id="displayName"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    placeholder="Seu Nome Completo"
+                    className="h-10 rounded-xl pl-9 text-sm"
+                  />
+                  <User className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="email" className="text-xs font-semibold text-muted-foreground">E-mail</Label>
+              <div className="relative">
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="seu@email.com"
+                  className="h-10 rounded-xl pl-9 text-sm"
+                />
+                <Mail className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className="text-xs font-semibold text-muted-foreground">Senha</Label>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type="password"
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="h-10 rounded-xl pl-9 text-sm"
+                />
+                <KeyRound className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+              </div>
+            </div>
+
+            {error && (
+              <p className="rounded-lg bg-red-500/10 p-2.5 text-center text-xs font-medium text-red-600 dark:text-red-400">
+                {error}
+              </p>
+            )}
+
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-full bg-amber-600 font-semibold text-white hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 h-10 text-sm shadow-md"
+            >
+              {loading ? "Aguarde..." : mode === "login" ? "Entrar" : "Criar Minha Conta"}
             </Button>
-            <Link href="/" className={cn(buttonVariants({ variant: "outline" }))}>
-              Voltar
+          </form>
+
+          <div className="mt-6 text-center">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="size-3.5" /> Voltar para o início
             </Link>
           </div>
-
-          <Separator />
-
-          <div className="space-y-2">
-            <CardTitle className="text-base">Criar conta</CardTitle>
-            <Label htmlFor="displayName">Nome</Label>
-            <Input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-            <Button type="button" variant="secondary" onClick={register}>
-              Registrar
-            </Button>
-          </div>
-
-          {error ? <p className="text-sm text-red-600">{error}</p> : null}
         </CardContent>
       </Card>
     </div>
