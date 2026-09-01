@@ -34,6 +34,7 @@ jobs:
       STACK_DIR: /home/lemuel/stacks/05-apps/biblia
       IMPORTS_DIR: /opt/biblia/imports
       IMAGE_TAG: ${{ github.sha }}
+      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME || secrets.DOCKER_USER }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN || secrets.DOCKER_PASSWORD }}
 
