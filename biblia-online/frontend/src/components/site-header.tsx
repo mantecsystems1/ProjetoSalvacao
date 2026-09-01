@@ -96,18 +96,18 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2.5 group">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-3 shrink-0">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
             <div className="flex size-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 ring-1 ring-amber-500/30 transition group-hover:bg-amber-500/25 dark:text-amber-400">
               <BookOpen className="size-5 transition group-hover:scale-105" />
             </div>
-            <span className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
+            <span className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl whitespace-nowrap">
               Bíblia <span className="text-amber-600 dark:text-amber-400">Online</span>
             </span>
           </Link>
 
-          <div className="hidden sm:block">
+          <div className="hidden sm:block shrink-0 max-w-[180px] md:max-w-[240px] xl:max-w-[300px]">
             <label htmlFor="selected-version" className="sr-only">
               Selecionar versão
             </label>
@@ -122,7 +122,7 @@ export function SiteHeader() {
                   router.push(`/livros/${encodeURIComponent(versionCode)}`);
                 }}
                 className={cn(
-                  "h-8 rounded-full border border-amber-500/30 bg-amber-500/5 pl-3 pr-7 text-xs font-semibold text-foreground shadow-xs transition hover:bg-amber-500/10 focus:outline-hidden focus:ring-1 focus:ring-amber-500 dark:bg-amber-400/10 dark:hover:bg-amber-400/20",
+                  "h-8 w-full truncate rounded-full border border-amber-500/30 bg-amber-500/5 pl-3 pr-7 text-xs font-semibold text-foreground shadow-xs transition hover:bg-amber-500/10 focus:outline-hidden focus:ring-1 focus:ring-amber-500 dark:bg-amber-400/10 dark:hover:bg-amber-400/20",
                 )}
               >
                 {versionsQuery.isLoading ? (
@@ -141,7 +141,8 @@ export function SiteHeader() {
           </div>
         </div>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        {/* Desktop Navigation (visível a partir de xl para evitar aperto em laptops de 13/14 polegadas) */}
+        <nav className="hidden items-center gap-1 xl:flex shrink-0">
           {navItems.map((item) => {
             const isActive = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
             const Icon = item.icon;
@@ -151,7 +152,7 @@ export function SiteHeader() {
                 href={item.href}
                 className={cn(
                   buttonVariants({ variant: isActive ? "secondary" : "ghost", size: "sm" }),
-                  "gap-1.5 rounded-full px-3.5 text-xs font-medium transition",
+                  "gap-1.5 rounded-full px-3 text-xs font-medium whitespace-nowrap transition",
                   isActive
                     ? "bg-amber-500/15 font-semibold text-amber-700 dark:bg-amber-400/15 dark:text-amber-300"
                     : "text-muted-foreground hover:text-foreground",
@@ -163,20 +164,20 @@ export function SiteHeader() {
             );
           })}
 
-          <div className="ml-2 flex items-center gap-2 border-l border-border/60 pl-3">
+          <div className="ml-1 flex items-center gap-2 border-l border-border/60 pl-2.5">
             <span
               title={isOnline ? "Conectado" : "Sem conexão"}
-              className="inline-flex items-center gap-1 rounded-full bg-muted/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground"
+              className="inline-flex items-center gap-1 rounded-full bg-muted/60 px-2 py-1 text-[11px] font-medium text-muted-foreground whitespace-nowrap"
             >
               {isOnline ? (
                 <>
                   <Wifi className="size-3 text-emerald-500" />
-                  <span className="hidden lg:inline">Online</span>
+                  <span>Online</span>
                 </>
               ) : (
                 <>
                   <WifiOff className="size-3 text-amber-500" />
-                  <span className="hidden lg:inline">Offline</span>
+                  <span>Offline</span>
                 </>
               )}
             </span>
@@ -186,7 +187,7 @@ export function SiteHeader() {
                 onClick={installApp}
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
-                  "h-8 gap-1.5 rounded-full border-amber-500/30 px-3 text-xs font-medium text-amber-600 hover:bg-amber-500/10 dark:text-amber-400",
+                  "h-8 gap-1.5 rounded-full border-amber-500/30 px-3 text-xs font-medium text-amber-600 hover:bg-amber-500/10 dark:text-amber-400 whitespace-nowrap",
                 )}
               >
                 <Download className="size-3" />
@@ -198,9 +199,9 @@ export function SiteHeader() {
 
             {user ? (
               <DropdownMenu>
-                <DropdownMenuTrigger className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 rounded-full border-amber-500/30 px-3 text-xs font-semibold")}>
-                  <User className="mr-1.5 size-3.5 text-amber-600 dark:text-amber-400" />
-                  {user.displayName}
+                <DropdownMenuTrigger className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 rounded-full border-amber-500/30 px-3 text-xs font-semibold max-w-[160px] truncate")}>
+                  <User className="mr-1.5 size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <span className="truncate">{user.displayName}</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
                   <DropdownMenuItem onClick={() => router.push("/perfil")}>Minha Conta</DropdownMenuItem>
@@ -216,14 +217,15 @@ export function SiteHeader() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Link href="/login" className={cn(buttonVariants({ variant: "default", size: "sm" }), "h-8 rounded-full bg-amber-600 text-xs font-semibold text-white hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600")}>
+              <Link href="/login" className={cn(buttonVariants({ variant: "default", size: "sm" }), "h-8 rounded-full bg-amber-600 text-xs font-semibold text-white hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 whitespace-nowrap")}>
                 Entrar
               </Link>
             )}
           </div>
         </nav>
 
-        <div className="flex items-center gap-2 md:hidden">
+        {/* Mobile & Tablet Toggle (abaixo de xl) */}
+        <div className="flex items-center gap-2 xl:hidden">
           <ThemeToggle />
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -236,7 +238,7 @@ export function SiteHeader() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="border-b border-border bg-background/95 p-4 backdrop-blur-xl md:hidden">
+        <div className="border-b border-border bg-background/95 p-4 backdrop-blur-xl xl:hidden">
           <div className="mb-3 pb-3 border-b border-border">
             <label htmlFor="selected-version-mobile" className="mb-1 block text-xs font-medium text-muted-foreground">
               Versão ativa da Bíblia:

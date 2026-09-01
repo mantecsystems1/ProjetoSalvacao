@@ -3,10 +3,10 @@ import { BookOpen, Heart, Search, Shield, User } from "lucide-react";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-border/60 bg-muted/30 pt-12 pb-8 backdrop-blur-sm">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-8 md:grid-cols-4">
-          <div className="space-y-4 md:col-span-2">
+    <footer className="mt-20 w-full border-t border-border/60 bg-muted/30 pt-12 pb-8 backdrop-blur-sm">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-12">
+          <div className="space-y-4 sm:col-span-2 lg:col-span-6">
             <div className="flex items-center gap-2.5">
               <div className="flex size-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 ring-1 ring-amber-500/30 dark:text-amber-400">
                 <BookOpen className="size-5" />
@@ -15,7 +15,7 @@ export function SiteFooter() {
                 Bíblia <span className="text-amber-600 dark:text-amber-400">Online</span>
               </span>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
               Plataforma moderna, elegante e graciosa para leitura, estudo e meditação da Palavra de Deus em múltiplos idiomas e versões.
             </p>
             <p className="font-serif text-xs italic text-amber-700/80 dark:text-amber-400/80">
@@ -23,7 +23,7 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-3 lg:col-span-3">
             <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-foreground">Navegação</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
@@ -49,7 +49,7 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-3 lg:col-span-3">
             <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-foreground">Informações</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>

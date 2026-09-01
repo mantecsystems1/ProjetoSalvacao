@@ -19,11 +19,12 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   icons: {
     icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/icons/icon-192.svg", sizes: "192x192", type: "image/svg+xml" },
       { url: "/icons/icon-512.svg", sizes: "512x512", type: "image/svg+xml" },
     ],
     apple: [{ url: "/icons/apple-touch-icon.svg", sizes: "180x180", type: "image/svg+xml" }],
-    other: [{ rel: "mask-icon", url: "/icons/maskable-icon-512.svg", color: "#0b1220" }],
+    other: [{ rel: "mask-icon", url: "/icons/apple-touch-icon.svg", color: "#0b1220" }],
   },
   openGraph: {
     title: "Biblia Online",
@@ -51,10 +52,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
-      <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased selection:bg-amber-500/20 selection:text-amber-700 dark:selection:text-amber-300">
+      <body className="flex min-h-dvh flex-col overflow-x-hidden bg-background font-sans text-foreground antialiased selection:bg-amber-500/20 selection:text-amber-700 dark:selection:text-amber-300">
         <Providers>
           <SiteHeader />
-          <main className="flex-1">{children}</main>
+          <main className="flex-1 w-full">{children}</main>
           <SiteFooter />
         </Providers>
       </body>
