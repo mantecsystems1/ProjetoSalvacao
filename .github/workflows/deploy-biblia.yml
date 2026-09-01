@@ -20,9 +20,7 @@ jobs:
   deploy:
     name: Deploy produção
     timeout-minutes: 60
-    runs-on:
-      - self-hosted
-      - Linux
+    runs-on: self-hosted
 
     defaults:
       run:
