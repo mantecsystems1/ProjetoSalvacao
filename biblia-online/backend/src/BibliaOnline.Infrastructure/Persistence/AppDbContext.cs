@@ -14,6 +14,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<FavoriteVerse> FavoriteVerses => Set<FavoriteVerse>();
     public DbSet<ReadingHistoryEntry> ReadingHistory => Set<ReadingHistoryEntry>();
     public DbSet<GameAttempt> GameAttempts => Set<GameAttempt>();
+    public DbSet<Challenge> Challenges => Set<Challenge>();
+    public DbSet<ChallengeEntry> ChallengeEntries => Set<ChallengeEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
