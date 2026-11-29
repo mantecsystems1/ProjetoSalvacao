@@ -14,11 +14,11 @@ const games = [
   { href: "/jogos/personagem", title: "Personagem misterioso", description: "Descubra quem é pelas dicas: quanto menos dicas, mais pontos.", icon: UserSearch },
   { href: "/jogos/memorizar", title: "Memorizar", description: "Guarde versículos com revisões em 1, 3, 7 e 14 dias.", icon: Brain },
   { href: "/mapas", title: "Mapas e linha do tempo", description: "As viagens de Paulo, o êxodo e a vida de Jesus no mapa.", icon: MapIcon },
-  { href: "/kids", title: "Bíblia Kids", description: "Brincadeiras com letras grandes para as crianças.", icon: Baby },
+  { href: "/kids", title: "Bíblia Kids", description: "Histórias ilustradas, desenhos para colorir e brincadeiras para as crianças.", icon: Baby },
   { href: "/conquistas", title: "Conquistas", description: "Medalhas por leitura, jogos e dias seguidos.", icon: Trophy },
 ];
 
-const comingSoon = ["Histórias ilustradas"];
+const comingSoon: string[] = [];
 
 export default function GamesPage() {
   return (
@@ -49,10 +49,12 @@ export default function GamesPage() {
         ))}
       </ul>
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Em breve</h2>
-        <p className="text-sm text-muted-foreground">{comingSoon.join(" · ")}</p>
-      </section>
+      {comingSoon.length > 0 ? (
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Em breve</h2>
+          <p className="text-sm text-muted-foreground">{comingSoon.join(" · ")}</p>
+        </section>
+      ) : null}
     </div>
   );
 }
