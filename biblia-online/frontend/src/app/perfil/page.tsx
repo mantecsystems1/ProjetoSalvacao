@@ -29,11 +29,6 @@ export default function ProfilePage() {
 
   const versionsQuery = useQuery({ queryKey: ["versions"], queryFn: fetchVersions });
 
-  const selectedVersion = useMemo(
-    () => versionsQuery.data?.find((version) => version.code === selectedVersionCode),
-    [selectedVersionCode, versionsQuery.data],
-  );
-
   const historyItems = useMemo(
     () => [...history].sort((a, b) => b.lastReadAtUtc.localeCompare(a.lastReadAtUtc)).slice(0, 10),
     [history],

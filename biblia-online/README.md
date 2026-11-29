@@ -36,7 +36,7 @@ chmod +x ./scripts/dev-up.sh
 - Frontend: `http://localhost:3000`
 - API Swagger: `http://localhost:8080/swagger`
 
-Na primeira subida, a API aplica migrações EF, seed mínimo e sincroniza o Meilisearch (se `Meilisearch__SyncOnStartup=true`). O schema ativo do banco é definido pelas migrations EF em `backend/src/BibliaOnline.Infrastructure/Persistence/Migrations`; o arquivo `init.sql` da raiz é referência legada e não deve ser usado para inicializar ambientes novos.
+Na primeira subida, a API aplica as migrations EF e o seed mínimo. Depois, em segundo plano, sincroniza o Meilisearch só se o conteúdo mudou (`Meilisearch__SyncOnStartup=true`). O schema do banco vem das migrations em `backend/src/BibliaOnline.Infrastructure/Persistence/Migrations`.
 
 ## Estrutura
 
