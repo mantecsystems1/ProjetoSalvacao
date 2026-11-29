@@ -136,6 +136,25 @@ export default async function LicensesPage() {
           ))}
         </div>
       )}
+
+      <section className="space-y-2 rounded-2xl border border-border/80 bg-card p-5 text-sm">
+        <h2 className="font-display text-xl font-bold">Mapas</h2>
+        <p className="text-muted-foreground">
+          As coordenadas dos lugares bíblicos vêm do{" "}
+          <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener noreferrer" className="underline">
+            OpenBible.info Bible Geocoding Data
+          </a>
+          , licença{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">
+            Creative Commons Atribuição 4.0
+          </a>
+          . Selecionamos 68 lugares e traduzimos os nomes. O mapa base é do{" "}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">
+            OpenStreetMap
+          </a>
+          .
+        </p>
+      </section>
     </div>
   );
 }
