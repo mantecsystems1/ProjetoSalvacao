@@ -36,6 +36,7 @@ Este módulo é responsável por ingerir textos bíblicos de diversas fontes e n
 | Código | Versão | Idioma | Licença | Pasta esperada |
 |---|---|---|---|---|
 | `ONBV` | Biblica Open Nova Bíblia Viva 2007 | Português Brasil | CC BY-SA 4.0 | `raw/onbv` |
+| `BLIVRE` | Bíblia Livre (Almeida, Textus Receptus) | Português Brasil | CC BY 3.0 BR | `raw/blivre` |
 | `WEB` | World English Bible | Inglês | Public Domain | `raw/web` |
 | `BSB` | Berean Standard Bible | Inglês | Public Domain | `raw/bsb` |
 
