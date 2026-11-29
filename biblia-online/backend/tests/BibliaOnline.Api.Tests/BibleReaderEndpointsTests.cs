@@ -45,9 +45,43 @@ public sealed class BibleReaderEndpointsTests(BibliaApiFactory factory) : IClass
     {
         var books = await _client.GetFromJsonAsync<List<BookListItemDto>>($"/api/v1/versions/{SampleBibleSeed.VersionPtSample}/books");
 
-        var genesis = Assert.Single(books!);
-        Assert.Equal("genesis", genesis.Slug);
-        Assert.Equal("Gênesis", genesis.Title);
+        Assert.Equal(new[] { "genesis", "exodus" }, books!.Select(b => b.Slug));
+        Assert.Equal("Gênesis", books[0].Title);
+        Assert.Equal(new[] { 1, 2 }, books.Select(b => b.ChapterCount));
+    }
+
+    [Fact]
+    public async Task Books_OmitsBooksWithoutTextInTheVersion()
+    {
+        // Êxodo só tem texto na versão PT do seed de teste.
+        var books = await _client.GetFromJsonAsync<List<BookListItemDto>>($"/api/v1/versions/{SampleBibleSeed.VersionEnSample}/books");
+
+        Assert.Equal(new[] { "genesis" }, books!.Select(b => b.Slug));
+    }
+
+    [Theory]
+    [InlineData("genesis", 1, null, null, "exodus", 1)]
+    [InlineData("exodus", 1, "genesis", 1, "exodus", 2)]
+    [InlineData("exodus", 2, "exodus", 1, null, null)]
+    public async Task Chapter_LinksToPreviousAndNext_AcrossBooks(
+        string book, int chapter, string? prevBook, int? prevChapter, string? nextBook, int? nextChapter)
+    {
+        var dto = await _client.GetFromJsonAsync<ChapterDto>($"/api/v1/versions/{SampleBibleSeed.VersionPtSample}/books/{book}/chapters/{chapter}");
+
+        Assert.Equal(prevBook, dto!.Previous?.BookSlug);
+        Assert.Equal(prevChapter, dto.Previous?.ChapterNumber);
+        Assert.Equal(nextBook, dto.Next?.BookSlug);
+        Assert.Equal(nextChapter, dto.Next?.ChapterNumber);
+    }
+
+    [Fact]
+    public async Task Chapter_IncludesVersionAndChapterCount()
+    {
+        var dto = await _client.GetFromJsonAsync<ChapterDto>($"/api/v1/versions/{SampleBibleSeed.VersionPtSample}/books/exodus/chapters/1");
+
+        Assert.Equal("pt", dto!.LanguageCode);
+        Assert.Equal("Amostra PT (domínio público)", dto.VersionName);
+        Assert.Equal(2, dto.ChapterCount);
     }
 
     [Fact]

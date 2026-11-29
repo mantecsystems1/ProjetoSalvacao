@@ -26,6 +26,7 @@ public static class DependencyInjection
                    ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection não configurada.");
 
         services.AddDbContext<AppDbContext>(o => o.UseNpgsql(conn));
+        services.AddMemoryCache();
 
         // Um único cliente (e HttpClient) para toda a aplicação: criar um por requisição
         // abre conexões novas a cada busca e pode esgotar sockets sob carga.

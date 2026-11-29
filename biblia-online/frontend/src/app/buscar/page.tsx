@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api-client";
 import type { BibleVersion, SearchResult } from "@/lib/types";
+import { splitMarked } from "@/lib/highlight";
 
 const PAGE_SIZE = 12;
 
@@ -249,7 +250,17 @@ export default function BuscarPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="font-serif text-lg leading-relaxed text-foreground">
-                  {highlightText(hit.formatted ?? hit.text, debouncedQuery)}
+                  {hit.formatted
+                    ? splitMarked(hit.formatted).map((part, index) =>
+                        part.marked ? (
+                          <mark key={index} className="rounded-md bg-amber-500/25 px-1 py-0.5 font-semibold text-amber-900 dark:bg-amber-400/30 dark:text-amber-200">
+                            {part.text}
+                          </mark>
+                        ) : (
+                          part.text
+                        ),
+                      )
+                    : highlightText(hit.text, debouncedQuery)}
                 </p>
 
                 <div className="flex flex-wrap gap-2 pt-2">
