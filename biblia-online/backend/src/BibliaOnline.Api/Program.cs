@@ -116,3 +116,6 @@ app.MapGet("/health/db", async (AppDbContext db, CancellationToken ct) =>
 });
 
 app.Run();
+
+// Exposto para os testes de integração (WebApplicationFactory).
+public partial class Program;
