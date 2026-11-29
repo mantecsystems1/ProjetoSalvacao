@@ -1,8 +1,8 @@
 import type { BibleVersion, BookListItem, Chapter } from "@/lib/types";
-import { getPublicApiUrl } from "@/lib/env";
+import { getServerApiUrl } from "@/lib/env";
 
 async function httpJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${getPublicApiUrl().replace(/\/$/, "")}${path}`, {
+  const res = await fetch(`${getServerApiUrl().replace(/\/$/, "")}${path}`, {
     ...init,
     headers: { Accept: "application/json", ...(init?.headers ?? {}) },
     next: init?.next ?? { revalidate: 300 },

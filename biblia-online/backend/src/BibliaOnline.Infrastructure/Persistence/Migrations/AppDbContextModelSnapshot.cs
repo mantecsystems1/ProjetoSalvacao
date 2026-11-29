@@ -42,6 +42,10 @@ namespace BibliaOnline.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<string>("ContentHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<string>("CopyrightNotice")
                         .HasMaxLength(2048)
                         .HasColumnType("character varying(2048)");

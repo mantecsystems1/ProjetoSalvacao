@@ -5,14 +5,14 @@ import { BookOpen, ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { BookListItem } from "@/lib/types";
-import { getPublicApiUrl } from "@/lib/env";
+import { getServerApiUrl } from "@/lib/env";
 import { fetchVersionByCode } from "@/lib/server-api";
 
 type Props = { params: Promise<{ versionCode: string }> };
 
 async function fetchBooks(versionId: string): Promise<BookListItem[]> {
   try {
-    const res = await fetch(`${getPublicApiUrl().replace(/\/$/, "")}/api/v1/versions/${versionId}/books`, {
+    const res = await fetch(`${getServerApiUrl().replace(/\/$/, "")}/api/v1/versions/${versionId}/books`, {
       headers: { Accept: "application/json" },
       next: { revalidate: 600 },
     });

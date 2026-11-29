@@ -98,6 +98,8 @@ services:
     environment:
       NEXT_PUBLIC_API_URL: https://${DOMAIN}
       NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
+      # SSR fala com a API pela rede interna do Swarm, sem sair pela internet.
+      API_INTERNAL_URL: http://api:8080
 
     networks:
       - traefik-public

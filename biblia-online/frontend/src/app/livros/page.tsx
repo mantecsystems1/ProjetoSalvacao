@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { BibleVersion } from "@/lib/types";
-import { getPublicApiUrl } from "@/lib/env";
+import { getServerApiUrl } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,7 @@ export const revalidate = 3600;
 
 async function fetchVersions(): Promise<BibleVersion[]> {
   try {
-    const res = await fetch(`${getPublicApiUrl().replace(/\/$/, "")}/api/v1/versions`, {
+    const res = await fetch(`${getServerApiUrl().replace(/\/$/, "")}/api/v1/versions`, {
       headers: { Accept: "application/json" },
       next: { revalidate: 600 },
     });

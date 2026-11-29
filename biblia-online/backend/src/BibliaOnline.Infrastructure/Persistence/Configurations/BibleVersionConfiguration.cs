@@ -14,6 +14,7 @@ public class BibleVersionConfiguration : IEntityTypeConfiguration<BibleVersion>
         b.Property(x => x.Name).HasMaxLength(256).IsRequired();
         b.Property(x => x.Description).HasMaxLength(1024);
         b.Property(x => x.LicenseName).HasMaxLength(128);
+        b.Property(x => x.ContentHash).HasMaxLength(64);
         b.Property(x => x.LicenseUrl).HasMaxLength(512);
         b.Property(x => x.SourceName).HasMaxLength(256);
         b.Property(x => x.SourceUrl).HasMaxLength(512);
