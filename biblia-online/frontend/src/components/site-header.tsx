@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Download, Heart, Search, User, Shield, Wifi, WifiOff, Menu, X } from "lucide-react";
+import { BookOpen, Download, Gamepad2, Heart, Search, User, Shield, Wifi, WifiOff, Menu, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -89,6 +89,7 @@ export function SiteHeader() {
   const navItems = [
     { href: "/livros", label: "Livros", icon: BookOpen },
     { href: "/buscar", label: "Buscar", icon: Search },
+    { href: "/jogos", label: "Jogos", icon: Gamepad2 },
     { href: "/favoritos", label: "Favoritos", icon: Heart },
     { href: "/perfil", label: "Perfil", icon: User },
     { href: "/licencas", label: "Licenças", icon: Shield },

@@ -1,6 +1,7 @@
 using BibliaOnline.Application.Abstractions;
 using BibliaOnline.Api.Controllers;
 using BibliaOnline.Application.Dtos;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -73,6 +74,31 @@ public sealed class MeController(ICurrentUser current, IUserLibraryService libra
         {
             return Problem(StatusCodes.Status400BadRequest, ex.Message);
         }
+    }
+
+    [HttpPost("games/attempts")]
+    public async Task<IActionResult> RecordAttempt(
+        [FromBody] RecordAttemptRequest body,
+        [FromServices] IValidator<RecordAttemptRequest> validator,
+        [FromServices] IGameService games,
+        CancellationToken ct)
+    {
+        if (!TryUser(out var uid))
+            return Unauthorized();
+        var vr = await validator.ValidateAsync(body, ct);
+        if (!vr.IsValid)
+            return ValidationFailed(vr);
+
+        await games.RecordAttemptAsync(uid, body, ct);
+        return NoContent();
+    }
+
+    [HttpGet("achievements")]
+    public async Task<IActionResult> Achievements([FromServices] IGameService games, CancellationToken ct)
+    {
+        if (!TryUser(out var uid))
+            return Unauthorized();
+        return Ok(await games.GetAchievementsAsync(uid, ct));
     }
 
     private bool TryUser(out Guid uid)
