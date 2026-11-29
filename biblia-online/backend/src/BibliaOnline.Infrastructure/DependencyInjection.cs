@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Meilisearch;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -24,6 +26,19 @@ public static class DependencyInjection
                    ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection não configurada.");
 
         services.AddDbContext<AppDbContext>(o => o.UseNpgsql(conn));
+
+        // Um único cliente (e HttpClient) para toda a aplicação: criar um por requisição
+        // abre conexões novas a cada busca e pode esgotar sockets sob carga.
+        services.AddSingleton(sp =>
+        {
+            var opt = sp.GetRequiredService<IOptions<MeilisearchOptions>>().Value;
+            var http = new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) })
+            {
+                BaseAddress = new Uri(opt.Url.TrimEnd('/') + "/"),
+                Timeout = TimeSpan.FromSeconds(30)
+            };
+            return new MeilisearchClient(http, opt.ApiKey);
+        });
 
         services.AddSingleton<IJwtTokenIssuer, JwtTokenIssuer>();
         services.AddScoped<IBibleReaderService, BibleReaderService>();
@@ -63,6 +78,7 @@ public static class DependencyInjection
         });
 
         services.AddHostedService<DbBootstrapHostedService>();
+        services.AddHostedService<SearchIndexSyncService>();
 
         return services;
     }

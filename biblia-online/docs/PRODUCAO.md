@@ -7,7 +7,7 @@ Este guia resume o mínimo operacional para publicar o projeto com segurança.
 - Definir `ASPNETCORE_ENVIRONMENT=Production`.
 - Definir `ConnectionStrings__Postgres` apontando para o PostgreSQL de produção.
 - Definir `Jwt__SigningKey` com valor forte, secreto e diferente do exemplo.
-- Definir `Jwt__AdminEmails__0` com o email do administrador inicial.
+- Administradores não vêm mais da configuração: marque a conta no banco (veja "Administração" abaixo).
 - Definir `Meilisearch__Url` e `Meilisearch__ApiKey` com chave real.
 - Definir `Cors__Origins__0` com a URL pública do frontend.
 - Manter `Swagger__Enabled=false`, salvo em ambiente protegido.
@@ -86,4 +86,18 @@ Resultado esperado:
 - `BSB`: 30969 versículos.
 - Meilisearch: 93177 documentos ativos após reindexação.
 
-Depois, faça login com um email presente em `Jwt__AdminEmails` e acione a reindexação administrativa quando precisar reconstruir a busca.
+A API reindexa a busca sozinha em segundo plano quando o conteúdo muda (nova importação ou versão ativada/desativada). A busca continua respondendo durante a reindexação, porque o índice novo só substitui o antigo no final.
+
+## Administração
+
+O cadastro nunca cria administradores. Para promover uma conta já cadastrada:
+
+```sql
+UPDATE users SET "IsAdmin" = true WHERE "Email" = 'seu-email@dominio.com';
+```
+
+A pessoa precisa sair e entrar de novo para receber o novo token. Com isso, ela pode chamar `POST /api/v1/admin/search/reindex` para forçar uma reindexação completa. Se `ADMIN_REINDEX_KEY` estiver definida, o cabeçalho `X-Admin-Key` também é exigido.
+
+## Sessão
+
+O token de acesso vale 24 horas por padrão (`Jwt__AccessTokenMinutes=1440`).

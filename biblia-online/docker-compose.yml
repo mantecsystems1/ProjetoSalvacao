@@ -54,7 +54,7 @@ services:
       Jwt__Issuer: ${JWT_ISSUER:-biblia-online}
       Jwt__Audience: ${JWT_AUDIENCE:-biblia-online-clients}
       Jwt__SigningKey: ${JWT_SIGNING_KEY:-development_signing_key_minimum_32_chars_long}
-      Jwt__AccessTokenMinutes: ${JWT_ACCESS_TOKEN_MINUTES:-10080}
+      Jwt__AccessTokenMinutes: ${JWT_ACCESS_TOKEN_MINUTES:-1440}
 
       Meilisearch__Url: http://meilisearch:7700
       Meilisearch__ApiKey: ${MEILI_MASTER_KEY:-dev_master_key_change_me}

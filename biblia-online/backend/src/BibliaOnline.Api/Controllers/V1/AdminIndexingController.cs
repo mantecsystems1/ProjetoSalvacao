@@ -21,7 +21,10 @@ public sealed class AdminIndexingController(IIndexingService indexing, ILogger<A
             return Unauthorized();
         }
 
-        await indexing.ReindexAllVersesAsync(ct);
+        var outcome = await indexing.ReindexAllVersesAsync(ct);
+        if (outcome == ReindexOutcome.AlreadyRunning)
+            return Conflict(new { message = "Uma reindexação já está em andamento." });
+
         log.LogInformation("Reindexação de busca executada por {User}.", User.Identity?.Name ?? "unknown");
         return Ok(new { ok = true });
     }

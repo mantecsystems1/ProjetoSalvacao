@@ -8,11 +8,9 @@ namespace BibliaOnline.Infrastructure.Tests;
 public sealed class JwtTokenIssuerTests
 {
     [Fact]
-    public void CreateAccessToken_AddsAdminRole_WhenEmailIsConfiguredAsAdmin()
+    public void CreateAccessToken_AddsAdminRole_WhenUserIsAdmin()
     {
-        var issuer = CreateIssuer("pastor@example.com");
-
-        var token = issuer.CreateAccessToken(Guid.NewGuid(), "PASTOR@example.com", "Pastor", out var expiresAtUtc);
+        var token = CreateIssuer().CreateAccessToken(Guid.NewGuid(), "pastor@example.com", "Pastor", isAdmin: true, out var expiresAtUtc);
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
 
         Assert.True(expiresAtUtc > DateTime.UtcNow);
@@ -20,25 +18,30 @@ public sealed class JwtTokenIssuerTests
     }
 
     [Fact]
-    public void CreateAccessToken_DoesNotAddAdminRole_WhenEmailIsNotConfiguredAsAdmin()
+    public void CreateAccessToken_DoesNotAddAdminRole_ForRegularUsers()
     {
-        var issuer = CreateIssuer("admin@example.com");
-
-        var token = issuer.CreateAccessToken(Guid.NewGuid(), "reader@example.com", "Reader", out _);
+        var token = CreateIssuer().CreateAccessToken(Guid.NewGuid(), "reader@example.com", "Reader", isAdmin: false, out _);
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
 
-        Assert.DoesNotContain(jwt.Claims, claim => claim.Type == ClaimTypes.Role && claim.Value == "Admin");
+        Assert.DoesNotContain(jwt.Claims, claim => claim.Type == ClaimTypes.Role);
     }
 
-    private static JwtTokenIssuer CreateIssuer(params string[] adminEmails)
+    [Fact]
+    public void CreateAccessToken_ExpiresAfterConfiguredMinutes()
+    {
+        CreateIssuer().CreateAccessToken(Guid.NewGuid(), "reader@example.com", "Reader", isAdmin: false, out var expiresAtUtc);
+
+        Assert.InRange(expiresAtUtc, DateTime.UtcNow.AddMinutes(14), DateTime.UtcNow.AddMinutes(16));
+    }
+
+    private static JwtTokenIssuer CreateIssuer()
     {
         return new JwtTokenIssuer(Options.Create(new JwtOptions
         {
             Issuer = "BibliaOnline.Tests",
             Audience = "BibliaOnline.Tests",
             SigningKey = "tests-signing-key-with-at-least-32-chars",
-            AccessTokenMinutes = 15,
-            AdminEmails = adminEmails
+            AccessTokenMinutes = 15
         }));
     }
 }
