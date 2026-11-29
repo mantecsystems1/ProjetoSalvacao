@@ -12,6 +12,9 @@ type GamesState = {
   /** Personagens jogados por último, para não repetir logo em seguida. */
   recentCharacters: string[];
   markCharacterPlayed: (id: string) => void;
+  /** Estrelas do modo kids (só neste aparelho; criança não precisa de conta). */
+  kidsStars: number;
+  addKidsStar: () => void;
 };
 
 export const useGamesStore = create<GamesState>()(
@@ -26,6 +29,8 @@ export const useGamesStore = create<GamesState>()(
         set((state) => ({
           recentCharacters: [id, ...state.recentCharacters.filter((r) => r !== id)].slice(0, RECENT_CHARACTERS),
         })),
+      kidsStars: 0,
+      addKidsStar: () => set((state) => ({ kidsStars: state.kidsStars + 1 })),
     }),
     { name: "biblia-online-games" },
   ),
