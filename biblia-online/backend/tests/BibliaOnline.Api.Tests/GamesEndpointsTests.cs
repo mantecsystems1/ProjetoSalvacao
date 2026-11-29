@@ -90,6 +90,24 @@ public sealed class GamesEndpointsTests(GamesApiFactory factory) : IClassFixture
     }
 
     [Fact]
+    public async Task MysteryCharacter_CountsTowardDetectiveAchievement()
+    {
+        var client = factory.CreateClient();
+        client.Authenticated((await client.RegisterAsync()).AccessToken);
+
+        // Acertou na 2ª dica (3 de 4 pontos) e desistiu de outro (0 pontos).
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await client.PostAsJsonAsync("/api/v1/me/games/attempts", new RecordAttemptRequest("personagem", 3, 4))).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await client.PostAsJsonAsync("/api/v1/me/games/attempts", new RecordAttemptRequest("personagem", 0, 4))).StatusCode);
+
+        var result = (await client.GetFromJsonAsync<AchievementsDto>("/api/v1/me/achievements"))!;
+        var detective = result.Items.Single(i => i.Code == "detetive");
+        Assert.Equal(1, detective.Progress);
+        Assert.Equal(10, detective.Goal);
+    }
+
+    [Fact]
     public async Task Achievements_ReflectReadingAndGames()
     {
         var client = factory.CreateClient();

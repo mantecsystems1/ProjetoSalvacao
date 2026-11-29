@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Brain, Puzzle, Trophy, HelpCircle, Users } from "lucide-react";
+import { Brain, Puzzle, Trophy, HelpCircle, Users, UserSearch } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Jogos bíblicos",
@@ -11,11 +11,12 @@ const games = [
   { href: "/jogos/quiz", title: "Quiz bíblico", description: "10 perguntas sobre livros e palavras dos versículos.", icon: HelpCircle },
   { href: "/jogos/montar", title: "Montar o versículo", description: "Coloque as palavras do versículo na ordem certa.", icon: Puzzle },
   { href: "/jogos/desafio", title: "Desafio entre amigos", description: "Crie um quiz, mande o link e veja o ranking do grupo.", icon: Users },
+  { href: "/jogos/personagem", title: "Personagem misterioso", description: "Descubra quem é pelas dicas: quanto menos dicas, mais pontos.", icon: UserSearch },
   { href: "/jogos/memorizar", title: "Memorizar", description: "Guarde versículos com revisões em 1, 3, 7 e 14 dias.", icon: Brain },
   { href: "/conquistas", title: "Conquistas", description: "Medalhas por leitura, jogos e dias seguidos.", icon: Trophy },
 ];
 
-const comingSoon = ["Personagem misterioso", "Mapas e linha do tempo", "Modo kids", "Histórias ilustradas"];
+const comingSoon = ["Mapas e linha do tempo", "Modo kids", "Histórias ilustradas"];
 
 export default function GamesPage() {
   return (

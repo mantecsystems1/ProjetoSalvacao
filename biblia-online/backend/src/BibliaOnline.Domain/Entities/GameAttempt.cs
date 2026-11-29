@@ -8,7 +8,7 @@ public class GameAttempt : Entity
     public Guid UserId { get; set; }
     public UserAccount User { get; set; } = null!;
 
-    /// <summary>"quiz", "montar" ou "memorizar" (veja GameKinds).</summary>
+    /// <summary>"quiz", "montar", "memorizar" ou "personagem" (veja GameKinds).</summary>
     public string Game { get; set; } = string.Empty;
     public int Score { get; set; }
     public int Total { get; set; }
@@ -20,6 +20,7 @@ public static class GameKinds
     public const string Quiz = "quiz";
     public const string VersePuzzle = "montar";
     public const string Memorize = "memorizar";
+    public const string MysteryCharacter = "personagem";
 
-    public static readonly IReadOnlySet<string> All = new HashSet<string> { Quiz, VersePuzzle, Memorize };
+    public static readonly IReadOnlySet<string> All = new HashSet<string> { Quiz, VersePuzzle, Memorize, MysteryCharacter };
 }

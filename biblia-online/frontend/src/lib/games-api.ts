@@ -23,7 +23,7 @@ export type Quiz = { bibleVersionId: string; versionCode: string; questions: Qui
 
 export type VersePuzzle = { reference: VerseRef; text: string; words: string[]; level: number };
 
-export type GameKind = "quiz" | "montar" | "memorizar";
+export type GameKind = "quiz" | "montar" | "memorizar" | "personagem";
 
 export type Achievement = {
   code: string;
