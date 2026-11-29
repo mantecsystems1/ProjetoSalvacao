@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api-client";
 import { useAuthStore } from "@/stores/auth-store";
+import { useBibleStore } from "@/stores/bible-store";
+import { syncLocalFavoritesToAccount } from "@/lib/user-library-api";
 
 type AuthResponse = {
   accessToken: string;
@@ -78,6 +80,13 @@ export default function LoginPage() {
         });
         const data = res.data;
         setSession(data.accessToken, data.expiresAtUtc, data.user);
+      }
+
+      // Favoritos marcados antes do login passam para a conta, para não se perderem.
+      const { favorites, removeFavorite } = useBibleStore.getState();
+      if (favorites.length > 0) {
+        const synced = await syncLocalFavoritesToAccount(favorites);
+        synced.forEach(removeFavorite);
       }
 
       router.push("/perfil");

@@ -35,6 +35,9 @@ jobs:
       STACK_DIR: /home/lemuel/stacks/05-apps/biblia
       IMPORTS_DIR: /opt/biblia/imports
       IMAGE_TAG: ${{ github.sha }}
+      # "server": edita o biblia.yml do servidor (comportamento antigo).
+      # "repo": usa biblia-online/docker/swarm/stack.yml. Veja docs/deploy-swarm.md antes de trocar.
+      STACK_SOURCE: server
       DOCKERHUB_USERNAME: ${{ secrets.DOCKER_USER }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKER_PASSWORD }}
 

@@ -2,8 +2,14 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Chapter, Favorite, ReadingHistoryItem } from "@/lib/types";
 
+export type ReaderFontSize = "sm" | "base" | "lg" | "xl";
+
 type BibleState = {
   theme: "light" | "dark";
+  readerFontSize: ReaderFontSize;
+  readerSerif: boolean;
+  setReaderFontSize: (size: ReaderFontSize) => void;
+  setReaderSerif: (serif: boolean) => void;
   selectedVersionCode: string;
   favorites: Favorite[];
   history: ReadingHistoryItem[];
@@ -25,6 +31,10 @@ export const useBibleStore = create<BibleState>()(
   persist(
     (set) => ({
       theme: "dark",
+      readerFontSize: "lg",
+      readerSerif: true,
+      setReaderFontSize: (readerFontSize) => set({ readerFontSize }),
+      setReaderSerif: (readerSerif) => set({ readerSerif }),
       selectedVersionCode: "",
       favorites: [],
       history: [],
