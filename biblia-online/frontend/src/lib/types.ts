@@ -13,6 +13,15 @@ export type BibleVersion = {
   name: string;
   description?: string | null;
   isActive: boolean;
+  licenseName?: string | null;
+  licenseUrl?: string | null;
+  sourceName?: string | null;
+  sourceUrl?: string | null;
+  copyrightNotice?: string | null;
+  attributionRequired: boolean;
+  shareAlikeRequired: boolean;
+  allowCommercialUse: boolean;
+  allowDerivatives: boolean;
 };
 
 export type BookListItem = {
@@ -20,6 +29,13 @@ export type BookListItem = {
   canonicalNumber: number;
   slug: string;
   title: string;
+  chapterCount: number;
+};
+
+export type ChapterRef = {
+  bookSlug: string;
+  bookTitle: string;
+  chapterNumber: number;
 };
 
 export type Verse = {
@@ -30,10 +46,15 @@ export type Verse = {
 export type Chapter = {
   bibleVersionId: string;
   versionCode: string;
+  versionName: string;
+  languageCode: string;
   bookId: string;
   bookSlug: string;
   bookTitle: string;
   chapterNumber: number;
+  chapterCount: number;
+  previous: ChapterRef | null;
+  next: ChapterRef | null;
   verses: Verse[];
 };
 
@@ -54,6 +75,8 @@ export type SearchResult = {
   page: number;
   pageSize: number;
   hasMore: boolean;
+  isAvailable: boolean;
+  message?: string | null;
 };
 
 export type Favorite = {

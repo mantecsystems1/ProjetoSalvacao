@@ -11,7 +11,6 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
@@ -43,7 +42,7 @@ services:
       meilisearch:
         condition: service_started
     environment:
-      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_ENVIRONMENT: Development
 
       ConnectionStrings__DefaultConnection: >-
         Host=postgres;
@@ -55,7 +54,7 @@ services:
       Jwt__Issuer: ${JWT_ISSUER:-biblia-online}
       Jwt__Audience: ${JWT_AUDIENCE:-biblia-online-clients}
       Jwt__SigningKey: ${JWT_SIGNING_KEY:-development_signing_key_minimum_32_chars_long}
-      Jwt__AccessTokenMinutes: ${JWT_ACCESS_TOKEN_MINUTES:-10080}
+      Jwt__AccessTokenMinutes: ${JWT_ACCESS_TOKEN_MINUTES:-1440}
 
       Meilisearch__Url: http://meilisearch:7700
       Meilisearch__ApiKey: ${MEILI_MASTER_KEY:-dev_master_key_change_me}
@@ -86,6 +85,8 @@ services:
     environment:
       NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8080}
       NEXT_PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:3000}
+      # Dentro do container, "localhost:8080" não é a API: o SSR usa a rede do Compose.
+      API_INTERNAL_URL: http://api:8080
 
     ports:
       - "${WEB_PORT:-3000}:3000"

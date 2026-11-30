@@ -12,8 +12,15 @@ export interface VersionMetadata {
     code: string;
     name: string;
     languageCode: string;
-    copyright?: string;
+    licenseName: string;
+    licenseUrl?: string;
     source: string;
+    sourceUrl?: string;
+    copyright: string;
+    attributionRequired: boolean;
+    shareAlikeRequired: boolean;
+    allowCommercialUse: boolean;
+    allowDerivatives: boolean;
 }
 
 const BOOK_MAP: Record<string, string> = {
@@ -112,15 +119,19 @@ export class BibleParsers {
 
         let currentBook = '';
         let currentChapter = 0;
+        let currentVerse: CanonicalVerse | null = null;
 
         const lines = content.split('\n');
 
         for (let line of lines) {
 
             line = line.trim();
+            if (!line) {
+                continue;
+            }
 
             // Livro
-            if (line.startsWith('\\id')) {
+            if (/^\\id\s+/.test(line)) {
 
                 const parts = line.split(' ');
 
@@ -146,6 +157,10 @@ export class BibleParsers {
                 continue;
             }
 
+            if (isNonVerseMetadataLine(line)) {
+                continue;
+            }
+
             // Versículo
             const verseRegex = /\\v\s+(\d+)\s+((?:(?!\\v\s+\d).)*)/gs;
             const verseMatches = [...line.matchAll(verseRegex)];
@@ -153,26 +168,27 @@ export class BibleParsers {
             for (const match of verseMatches) {
                 const verseNumber = parseInt(match[1]);
 
-                const verseText = match[2]
-                    .replace(/\\f\s*\+[^\\]*\\f\*/g, '')
-                    .replace(/\\f\s+[^\\]*\\f\*/g, '')
-                    .replace(/\\w\s+([^|]+)\|[^\\]*\\w\*/g, '$1')
-                    .replace(/\\w\s+([^\\]+)\\w\*/g, '$1')
-                    .replace(/\\add\s+([^\\]+)\\add\*/g, '$1')
-                    .replace(/\\[a-zA-Z]+\*?/g, '')
-                    .replace(/\s+/g, ' ')
-                    .trim();
+                const verseText = cleanUsfmText(match[2]);
 
-                verses.push({
+                currentVerse = {
                     bookSlug: currentBook,
                     chapter: currentChapter,
                     number: verseNumber,
                     text: verseText
-                });
+                };
+                verses.push(currentVerse);
+            }
+
+            if (verseMatches.length === 0 && currentVerse && isVerseContinuationLine(line)) {
+                const continuation = cleanUsfmText(line);
+                if (continuation) {
+                    currentVerse.text = `${currentVerse.text} ${continuation}`.replace(/\s+/g, ' ').trim();
+                }
             }
         }
 
-        return verses;
+        // Versículos sem texto (ex.: só uma nota dizendo que o versículo não consta no manuscrito) não são gravados.
+        return verses.filter((verse) => verse.text.length > 0);
     }
 
     /**
@@ -240,4 +256,24 @@ export class BibleParsers {
 
         return verses;
     }
+}
+
+function isNonVerseMetadataLine(line: string) {
+    return /^\\(ide|h|toc\d?|mt\d?|mte\d?|ms\d?|s\d?|r|rem|cl|cp|d|sp)\b/.test(line);
+}
+
+function isVerseContinuationLine(line: string) {
+    return /^\\(p|m|pm|pmo|q\d?|li\d?|nb|b)\b/.test(line);
+}
+
+function cleanUsfmText(text: string) {
+    return text
+        .replace(/\\f\s*\+.*?\\f\*/gs, '')
+        .replace(/\\x\s*\+.*?\\x\*/gs, '')
+        .replace(/\\w\s+([^|\\]+)\|[^\\]*\\w\*/g, '$1')
+        .replace(/\\w\s+([^\\]+)\\w\*/g, '$1')
+        .replace(/\\add\s+([^\\]+)\\add\*/g, '$1')
+        .replace(/\\\+?[a-zA-Z0-9]+\*?/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
 }

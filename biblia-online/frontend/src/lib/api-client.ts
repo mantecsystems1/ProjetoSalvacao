@@ -7,8 +7,25 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = useAuthStore.getState().token;
-  if (token)
+  const { token, expiresAtUtc, clearSession } = useAuthStore.getState();
+  if (expiresAtUtc && Date.parse(expiresAtUtc) <= Date.now()) {
+    clearSession();
+    return config;
+  }
+
+  if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      useAuthStore.getState().clearSession();
+    }
+
+    return Promise.reject(error);
+  },
+);

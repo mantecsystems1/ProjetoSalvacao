@@ -6,32 +6,21 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { api } from "@/lib/api-client";
-import type { Favorite, ReadingHistoryItem } from "@/lib/types";
+import { fetchAccountFavorites, fetchAccountHistory } from "@/lib/user-library-api";
 import { useAuthStore } from "@/stores/auth-store";
-
-async function fetchFavorites(): Promise<Favorite[]> {
-  const res = await api.get<Favorite[]>("/me/favorites");
-  return res.data;
-}
-
-async function fetchHistory(): Promise<ReadingHistoryItem[]> {
-  const res = await api.get<ReadingHistoryItem[]>("/me/reading-history", { params: { take: 50 } });
-  return res.data;
-}
 
 export default function AccountPage() {
   const user = useAuthStore((s) => s.user);
 
   const favoritesQuery = useQuery({
     queryKey: ["me", "favorites"],
-    queryFn: fetchFavorites,
+    queryFn: fetchAccountFavorites,
     enabled: !!user,
   });
 
   const historyQuery = useQuery({
     queryKey: ["me", "history"],
-    queryFn: fetchHistory,
+    queryFn: () => fetchAccountHistory(50),
     enabled: !!user,
   });
 

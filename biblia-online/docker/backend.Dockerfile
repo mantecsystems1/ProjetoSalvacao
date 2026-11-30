@@ -5,6 +5,7 @@ WORKDIR /src
 
 COPY backend/BibliaOnline.sln ./backend/
 COPY backend/src ./backend/src
+COPY backend/tests ./backend/tests
 
 WORKDIR /src/backend
 
@@ -17,6 +18,7 @@ RUN dotnet publish \
     --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+
 WORKDIR /app
 
 COPY --from=build /app/out .

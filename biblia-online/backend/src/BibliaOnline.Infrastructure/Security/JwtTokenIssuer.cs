@@ -10,7 +10,7 @@ public sealed class JwtTokenIssuer(IOptions<JwtOptions> options) : IJwtTokenIssu
 {
     private readonly JwtOptions _opt = options.Value;
 
-    public string CreateAccessToken(Guid userId, string email, string displayName, out DateTime expiresAtUtc)
+    public string CreateAccessToken(Guid userId, string email, string displayName, bool isAdmin, out DateTime expiresAtUtc)
     {
         if (string.IsNullOrWhiteSpace(_opt.SigningKey) || _opt.SigningKey.Length < 32)
             throw new InvalidOperationException("Jwt:SigningKey must be at least 32 characters.");
@@ -19,13 +19,19 @@ public sealed class JwtTokenIssuer(IOptions<JwtOptions> options) : IJwtTokenIssu
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
         expiresAtUtc = DateTime.UtcNow.AddMinutes(_opt.AccessTokenMinutes);
 
-        var claims = new[]
+        var claims = new List<Claim>
         {
             new Claim(JwtRegisteredClaimNames.Sub, userId.ToString()),
+            new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, email),
             new Claim("display_name", displayName),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
+
+        if (isAdmin)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+        }
 
         var token = new JwtSecurityToken(
             issuer: _opt.Issuer,
