@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { randomUUID } from 'crypto';
 import { BibleParsers, CanonicalVerse, VersionMetadata } from './parsers';
+import { computeContentHash } from './content-hash';
 
 const config = {
     connectionString:
@@ -315,6 +316,47 @@ function parseVersionFiles(metadata: VersionMetadata, rawFolder: string, files: 
     return verses;
 }
 
+const VERSE_BATCH_SIZE = 2000;
+
+async function insertVersesInBatches(
+    client: Client,
+    versionId: string,
+    bookIds: Record<string, string>,
+    verses: CanonicalVerse[],
+    log: (msg: string) => void
+) {
+    const rows = verses.filter(v => {
+        if (bookIds[v.bookSlug]) return true;
+        log(`Livro não encontrado: ${v.bookSlug}`);
+        return false;
+    });
+
+    // Um INSERT por lote com arrays (unnest) em vez de um por versículo: ~15 consultas por versão em vez de ~31 mil.
+    for (let start = 0; start < rows.length; start += VERSE_BATCH_SIZE) {
+        const batch = rows.slice(start, start + VERSE_BATCH_SIZE);
+        await client.query(
+            `
+            INSERT INTO verses ("Id", "BibleVersionId", "BookId", "ChapterNumber", "VerseNumber", "Text")
+            SELECT id, $1::uuid, book, chapter, verse, text
+            FROM unnest($2::uuid[], $3::uuid[], $4::int[], $5::int[], $6::text[])
+                 AS t(id, book, chapter, verse, text)
+            ON CONFLICT ("BibleVersionId", "BookId", "ChapterNumber", "VerseNumber")
+            DO UPDATE SET "Text" = EXCLUDED."Text"
+            `,
+            [
+                versionId,
+                batch.map(() => randomUUID()),
+                batch.map(v => bookIds[v.bookSlug]),
+                batch.map(v => v.chapter),
+                batch.map(v => v.number),
+                batch.map(v => v.text)
+            ]
+        );
+    }
+
+    return rows.length;
+}
+
 async function runValidate() {
     for (const metadata of versions) {
         validateMetadata(metadata);
@@ -360,6 +402,7 @@ async function runImport() {
 
     try {
         const importedCodes: string[] = [];
+        const failedCodes: string[] = [];
 
         for (const metadata of versions) {
             validateMetadata(metadata);
@@ -369,6 +412,20 @@ async function runImport() {
 
             if (!fs.existsSync(rawFolder)) {
                 log(`Pasta não encontrada: ${rawFolder}`);
+                failedCodes.push(metadata.code);
+                continue;
+            }
+
+            const contentHash = computeContentHash(metadata, rawFolder, readVersionFiles(rawFolder));
+            const current = await client.query(
+                'SELECT "ContentHash", "IsActive" FROM bible_versions WHERE "Code" = $1',
+                [metadata.code]
+            );
+            if (current.rows.length === 1 && current.rows[0].IsActive && current.rows[0].ContentHash === contentHash) {
+                // Nada mudou: não regrava os versículos nem mexe em ImportedAtUtc,
+                // então a API também não precisa reindexar a busca.
+                log(`Versão ${metadata.code} sem mudanças (${contentHash.slice(0, 12)}); pulando.`);
+                importedCodes.push(metadata.code);
                 continue;
             }
 
@@ -410,8 +467,8 @@ async function runImport() {
                     INSERT INTO bible_versions
                     ("Id", "LanguageId", "Code", "Name", "Description", "IsActive",
                      "LicenseName", "LicenseUrl", "SourceName", "SourceUrl", "CopyrightNotice",
-                     "AttributionRequired", "ShareAlikeRequired", "AllowCommercialUse", "AllowDerivatives", "ImportedAtUtc")
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+                     "AttributionRequired", "ShareAlikeRequired", "AllowCommercialUse", "AllowDerivatives", "ImportedAtUtc", "ContentHash")
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
                     ON CONFLICT ("LanguageId", "Code")
                     DO UPDATE SET
                         "Name" = EXCLUDED."Name",
@@ -426,7 +483,8 @@ async function runImport() {
                         "ShareAlikeRequired" = EXCLUDED."ShareAlikeRequired",
                         "AllowCommercialUse" = EXCLUDED."AllowCommercialUse",
                         "AllowDerivatives" = EXCLUDED."AllowDerivatives",
-                        "ImportedAtUtc" = EXCLUDED."ImportedAtUtc"
+                        "ImportedAtUtc" = EXCLUDED."ImportedAtUtc",
+                        "ContentHash" = EXCLUDED."ContentHash"
                     RETURNING "Id"
                     `,
                     [
@@ -445,7 +503,8 @@ async function runImport() {
                         metadata.shareAlikeRequired,
                         metadata.allowCommercialUse,
                         metadata.allowDerivatives,
-                        new Date()
+                        new Date(),
+                        contentHash
                     ]
                 );
 
@@ -496,42 +555,24 @@ async function runImport() {
                     [versionId]
                 );
 
-                for (const v of verses) {
-                    const bookId = bookIds[v.bookSlug];
-
-                    if (!bookId) {
-                        log(`Livro não encontrado: ${v.bookSlug}`);
-                        continue;
-                    }
-
-                    await client.query(
-                        `
-                        INSERT INTO verses
-                        ("Id", "BibleVersionId", "BookId", "ChapterNumber", "VerseNumber", "Text")
-                        VALUES ($1, $2, $3, $4, $5, $6)
-                        ON CONFLICT ("BibleVersionId", "BookId", "ChapterNumber", "VerseNumber")
-                        DO UPDATE SET "Text" = EXCLUDED."Text"
-                        `,
-                        [
-                            randomUUID(),
-                            versionId,
-                            bookId,
-                            v.chapter,
-                            v.number,
-                            v.text
-                        ]
-                    );
-                }
+                const inserted = await insertVersesInBatches(client, versionId, bookIds, verses, log);
 
                 await client.query('COMMIT');
                 importedCodes.push(metadata.code);
 
-                log(`Versão ${metadata.code} importada.`);
+                log(`Versão ${metadata.code} importada (${inserted} versículos).`);
             } catch (err) {
                 await client.query('ROLLBACK');
+                failedCodes.push(metadata.code);
 
                 log(`Erro na versão ${metadata.code}: ${err}`);
             }
+        }
+
+        if (failedCodes.length > 0) {
+            // Código de saída diferente de zero: o deploy enxerga a falha em vez de seguir como se tudo tivesse dado certo.
+            process.exitCode = 1;
+            log(`Falha ao importar: ${failedCodes.join(', ')}.`);
         }
 
         if (importedCodes.length === versions.length) {
@@ -556,5 +597,8 @@ if (process.argv.includes('--validate')) {
         process.exitCode = 1;
     });
 } else {
-    runImport();
+    runImport().catch((err) => {
+        console.error(err);
+        process.exitCode = 1;
+    });
 }

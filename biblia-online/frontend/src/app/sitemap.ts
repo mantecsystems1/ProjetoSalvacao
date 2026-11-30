@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { getPublicApiUrl, getSiteUrl } from "@/lib/env";
+import { getServerApiUrl, getSiteUrl } from "@/lib/env";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl().replace(/\/$/, "");
   const now = new Date();
-  const apiBase = getPublicApiUrl().replace(/\/$/, "");
+  const apiBase = getServerApiUrl().replace(/\/$/, "");
 
   const routes: MetadataRoute.Sitemap = [
     { url: `${base}/`, lastModified: now, changeFrequency: "daily", priority: 1 },

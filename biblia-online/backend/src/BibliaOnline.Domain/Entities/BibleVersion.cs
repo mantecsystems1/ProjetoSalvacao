@@ -22,6 +22,9 @@ public class BibleVersion : Entity
     public bool AllowDerivatives { get; set; }
     public DateTime? ImportedAtUtc { get; set; }
 
+    /// <summary>SHA-256 dos arquivos e metadados importados; o importador pula a versão quando não mudou.</summary>
+    public string? ContentHash { get; set; }
+
     public ICollection<BookTitle> BookTitles { get; set; } = new List<BookTitle>();
     public ICollection<Verse> Verses { get; set; } = new List<Verse>();
 }

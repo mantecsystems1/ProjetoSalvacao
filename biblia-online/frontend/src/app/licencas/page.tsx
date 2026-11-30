@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Shield, ExternalLink, Sparkles } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getPublicApiUrl } from "@/lib/env";
+import { getServerApiUrl } from "@/lib/env";
 import type { BibleVersion } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 async function fetchVersions(): Promise<BibleVersion[]> {
   try {
-    const res = await fetch(`${getPublicApiUrl().replace(/\/$/, "")}/api/v1/versions`, {
+    const res = await fetch(`${getServerApiUrl().replace(/\/$/, "")}/api/v1/versions`, {
       headers: { Accept: "application/json" },
       next: { revalidate: 600 },
     });
