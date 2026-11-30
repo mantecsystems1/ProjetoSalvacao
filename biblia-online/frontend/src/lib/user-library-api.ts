@@ -31,3 +31,29 @@ export async function touchAccountHistory(input: {
 }): Promise<void> {
   await api.post("/me/reading-history", input);
 }
+
+/**
+ * Leva para a conta os favoritos salvos neste aparelho antes do login.
+ * Devolve os ids locais que já estão na conta (enviados agora, ou recusados por já existirem
+ * ou por o versículo não existir mais). Os que falharam por rede ficam para a próxima vez.
+ */
+export async function syncLocalFavoritesToAccount(localFavorites: Favorite[]): Promise<string[]> {
+  const done: string[] = [];
+
+  for (const favorite of localFavorites) {
+    try {
+      await addAccountFavorite({
+        bibleVersionId: favorite.bibleVersionId,
+        bookId: favorite.bookId,
+        chapterNumber: favorite.chapterNumber,
+        verseNumber: favorite.verseNumber,
+      });
+      done.push(favorite.id);
+    } catch (error) {
+      const status = (error as { response?: { status?: number } }).response?.status;
+      if (status === 400 || status === 409) done.push(favorite.id);
+    }
+  }
+
+  return done;
+}

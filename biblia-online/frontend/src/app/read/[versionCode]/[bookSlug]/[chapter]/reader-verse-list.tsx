@@ -51,8 +51,11 @@ export function ReaderVerseList({ chapter }: { chapter: Chapter }) {
   const [ttsError, setTtsError] = useState<string | null>(null);
   const [favoriteError, setFavoriteError] = useState<string | null>(null);
 
-  const [fontSize, setFontSize] = useState<"sm" | "base" | "lg" | "xl">("lg");
-  const [useSerif, setUseSerif] = useState<boolean>(true);
+  // Preferências de leitura ficam salvas no aparelho (bible-store persistido).
+  const fontSize = useBibleStore((state) => state.readerFontSize);
+  const setFontSize = useBibleStore((state) => state.setReaderFontSize);
+  const useSerif = useBibleStore((state) => state.readerSerif);
+  const setUseSerif = useBibleStore((state) => state.setReaderSerif);
   const [copiedVerseNum, setCopiedVerseNum] = useState<number | null>(null);
 
   const touchHistory = useMutation({

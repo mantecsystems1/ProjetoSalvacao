@@ -1,5 +1,9 @@
 version: "3.9"
 
+# Stack de produção (Docker Swarm + Traefik).
+# Valores vêm do .env do servidor; veja docs/deploy-swarm.md.
+# O deploy usa este arquivo quando STACK_SOURCE=repo (scripts/deploy-biblia-swarm.sh).
+
 x-common-env-api: &common-env-api
   ASPNETCORE_ENVIRONMENT: Production
 
@@ -12,9 +16,28 @@ x-common-env-api: &common-env-api
   Meilisearch__ApiKey: ${MEILI_MASTER_KEY:?defina MEILI_MASTER_KEY}
   Meilisearch__VersesIndex: ${MEILI_INDEX:-verses}
 
+  # Reindexa em segundo plano, só quando o conteúdo mudou.
   Meilisearch__SyncOnStartup: ${MEILI_SYNC_ON_STARTUP:-true}
 
   Cors__Origins__0: https://${DOMAIN:?defina DOMAIN}
+
+# Atualização sem queda: sobe a réplica nova antes de derrubar a antiga
+# e volta para a versão anterior sozinho se a nova não ficar saudável.
+x-rolling-update: &rolling-update
+  update_config:
+    parallelism: 1
+    order: start-first
+    delay: 10s
+    monitor: 60s
+    failure_action: rollback
+  rollback_config:
+    parallelism: 1
+    order: start-first
+  restart_policy:
+    condition: any
+    delay: 5s
+    max_attempts: 10
+    window: 120s
 
 services:
 
@@ -32,9 +55,14 @@ services:
     networks:
       - biblia_internal
 
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
     deploy:
       replicas: 1
-
       placement:
         constraints:
           - node.role == manager
@@ -54,8 +82,18 @@ services:
 
     command: ["meilisearch", "--http-addr", "0.0.0.0:7700"]
 
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:7700/health | grep -q available"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
     deploy:
       replicas: 1
+      resources:
+        limits:
+          memory: ${MEILI_MEMORY_LIMIT:-2G}
 
   api:
     image: ${API_IMAGE:?defina API_IMAGE}
@@ -76,21 +114,30 @@ services:
       - biblia_internal
       - traefik-public
 
+    # A imagem aspnet não tem curl/wget; o bash abre a conexão direto.
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q \"200 OK\" <&3'"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 60s
+
     deploy:
       replicas: 2
+      <<: *rolling-update
+      resources:
+        limits:
+          memory: ${API_MEMORY_LIMIT:-768M}
 
       labels:
         - "traefik.enable=true"
-
         - "traefik.docker.network=traefik-public"
-
         - "traefik.http.routers.biblia-api.rule=Host(`${DOMAIN}`) && PathPrefix(`/api`)"
-
         - "traefik.http.routers.biblia-api.entrypoints=websecure"
-
         - "traefik.http.routers.biblia-api.tls.certresolver=le"
-
         - "traefik.http.services.biblia-api.loadbalancer.server.port=8080"
+        - "traefik.http.services.biblia-api.loadbalancer.healthcheck.path=/health"
+        - "traefik.http.services.biblia-api.loadbalancer.healthcheck.interval=15s"
 
   web:
     image: ${WEB_IMAGE:?defina WEB_IMAGE}
@@ -104,21 +151,49 @@ services:
     networks:
       - traefik-public
 
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/robots.txt > /dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 30s
+
     deploy:
       replicas: 2
+      <<: *rolling-update
+      resources:
+        limits:
+          memory: ${WEB_MEMORY_LIMIT:-512M}
 
       labels:
         - "traefik.enable=true"
-
         - "traefik.docker.network=traefik-public"
-
         - "traefik.http.routers.biblia-web.rule=Host(`${DOMAIN}`) && !PathPrefix(`/api`)"
-
         - "traefik.http.routers.biblia-web.entrypoints=websecure"
-
         - "traefik.http.routers.biblia-web.tls.certresolver=le"
-
         - "traefik.http.services.biblia-web.loadbalancer.server.port=3000"
+
+  # Roda sob demanda: o deploy escala para 1, espera terminar e volta para 0.
+  importer:
+    image: ${IMPORTER_IMAGE:?defina IMPORTER_IMAGE}
+
+    networks:
+      - biblia_internal
+
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-biblia}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-biblia_online}
+      IMPORTS_DIR: /imports
+
+    volumes:
+      - ${IMPORTS_DIR:-/opt/biblia/imports}:/imports
+
+    deploy:
+      replicas: 0
+      restart_policy:
+        condition: none
+      placement:
+        constraints:
+          - node.role == manager
 
 networks:
   traefik-public:

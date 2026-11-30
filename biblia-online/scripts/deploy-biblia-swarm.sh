@@ -7,6 +7,10 @@ REPO_DIR="$(cd "$PROJECT_DIR/.." && pwd)"
 STACK_NAME="${STACK_NAME:-biblia}"
 STACK_DIR="${STACK_DIR:-/home/lemuel/stacks/05-apps/biblia}"
 STACK_FILE="$STACK_DIR/biblia.yml"
+# "server" (padrão): edita o biblia.yml do servidor por regex, como antes.
+# "repo": usa docker/swarm/stack.yml do repositório (healthchecks, rollback, importer).
+STACK_SOURCE="${STACK_SOURCE:-server}"
+REPO_STACK_FILE="$PROJECT_DIR/docker/swarm/stack.yml"
 IMPORTS_DIR="${IMPORTS_DIR:-/opt/biblia/imports}"
 DOMAIN="${DOMAIN:-biblia.portalmantec.com.br}"
 
@@ -175,7 +179,7 @@ require_file "$PROJECT_DIR/docker/backend.Dockerfile"
 require_file "$PROJECT_DIR/docker/frontend.Dockerfile"
 require_file "$PROJECT_DIR/docker/importer.Dockerfile"
 require_file "$PROJECT_DIR/imports/importer.ts"
-require_file "$STACK_FILE"
+if [ "$STACK_SOURCE" = "repo" ]; then require_file "$REPO_STACK_FILE"; else require_file "$STACK_FILE"; fi
 require_file "$STACK_DIR/.env"
 require_dir "$PROJECT_DIR/frontend"
 require_dir "$PROJECT_DIR/backend"
@@ -214,17 +218,26 @@ if [ "$DRY_RUN" = "true" ]; then
   dry_tmp="$(mktemp -d)"
   trap 'rm -rf "$dry_tmp"' EXIT
   mkdir -p "$dry_tmp/stack" "$dry_tmp/imports"
-  cp "$STACK_FILE" "$dry_tmp/stack/biblia.yml"
+  [ "$STACK_SOURCE" = "repo" ] || cp "$STACK_FILE" "$dry_tmp/stack/biblia.yml"
   STACK_FILE="$dry_tmp/stack/biblia.yml"
   IMPORTS_DIR="$dry_tmp/imports"
 fi
 
 sync_imports
 
-ts="$(date +%Y%m%d%H%M%S)"
-cp "$STACK_FILE" "$STACK_FILE.bak-$ts"
-patch_stack_file
-load_stack_env
+if [ "$STACK_SOURCE" = "repo" ]; then
+  # Stack versionada no repositório: as imagens e o diretório de imports entram
+  # por variável de ambiente, sem editar arquivo no servidor.
+  log "usando a stack do repositório: $REPO_STACK_FILE"
+  STACK_FILE="$REPO_STACK_FILE"
+  load_stack_env
+  export API_IMAGE WEB_IMAGE IMPORTER_IMAGE IMPORTS_DIR DOMAIN
+else
+  ts="$(date +%Y%m%d%H%M%S)"
+  cp "$STACK_FILE" "$STACK_FILE.bak-$ts"
+  patch_stack_file
+  load_stack_env
+fi
 
 log "validando stack"
 docker stack config -c "$STACK_FILE" >/dev/null
