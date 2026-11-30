@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import type { BookListItem } from "@/lib/types";
 import { getServerApiUrl } from "@/lib/env";
 import { fetchVersionByCode } from "@/lib/server-api";
+import { bookPath } from "@/lib/routes";
 
 type Props = { params: Promise<{ versionCode: string }> };
 
@@ -84,7 +85,7 @@ export default async function BooksPage({ params }: Props) {
           {oldTestament.map((b) => (
             <Link
               key={b.id}
-              href={`/read/${encodeURIComponent(versionCode)}/${encodeURIComponent(b.slug)}/1`}
+              href={bookPath(versionCode, b.slug)}
               className="group flex items-center justify-between rounded-xl border border-border/80 bg-card p-3.5 shadow-2xs transition hover:-translate-y-0.5 hover:border-amber-500/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
@@ -116,7 +117,7 @@ export default async function BooksPage({ params }: Props) {
           {newTestament.map((b) => (
             <Link
               key={b.id}
-              href={`/read/${encodeURIComponent(versionCode)}/${encodeURIComponent(b.slug)}/1`}
+              href={bookPath(versionCode, b.slug)}
               className="group flex items-center justify-between rounded-xl border border-border/80 bg-card p-3.5 shadow-2xs transition hover:-translate-y-0.5 hover:border-amber-500/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">

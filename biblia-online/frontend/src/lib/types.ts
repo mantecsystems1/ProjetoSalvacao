@@ -29,6 +29,13 @@ export type BookListItem = {
   canonicalNumber: number;
   slug: string;
   title: string;
+  chapterCount: number;
+};
+
+export type ChapterRef = {
+  bookSlug: string;
+  bookTitle: string;
+  chapterNumber: number;
 };
 
 export type Verse = {
@@ -39,10 +46,15 @@ export type Verse = {
 export type Chapter = {
   bibleVersionId: string;
   versionCode: string;
+  versionName: string;
+  languageCode: string;
   bookId: string;
   bookSlug: string;
   bookTitle: string;
   chapterNumber: number;
+  chapterCount: number;
+  previous: ChapterRef | null;
+  next: ChapterRef | null;
   verses: Verse[];
 };
 

@@ -1,3 +1,4 @@
+using BibliaOnline.Domain.Entities;
 using BibliaOnline.Infrastructure.Persistence;
 using BibliaOnline.Infrastructure.Persistence.Seed;
 using BibliaOnline.Infrastructure.Search;
@@ -52,8 +53,22 @@ public sealed class BibliaApiFactory : WebApplicationFactory<Program>
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         db.Database.EnsureCreated();
         SampleBibleSeed.ApplyAsync(db, CancellationToken.None).GetAwaiter().GetResult();
+        AddExodus(db);
 
         return host;
+    }
+
+    public static readonly Guid BookExodus = Guid.Parse("33333333-3333-3333-3333-333333333302");
+
+    /// <summary>Êxodo com 2 capítulos, só na versão PT, para testar a navegação entre livros.</summary>
+    private static void AddExodus(AppDbContext db)
+    {
+        db.Books.Add(new Book { Id = BookExodus, CanonicalNumber = 2, Slug = "exodus" });
+        db.BookTitles.Add(new BookTitle { BibleVersionId = SampleBibleSeed.VersionPtSample, BookId = BookExodus, Title = "Êxodo" });
+        db.Verses.AddRange(
+            new Verse { BibleVersionId = SampleBibleSeed.VersionPtSample, BookId = BookExodus, ChapterNumber = 1, VerseNumber = 1, Text = "Estes, pois, são os nomes dos filhos de Israel." },
+            new Verse { BibleVersionId = SampleBibleSeed.VersionPtSample, BookId = BookExodus, ChapterNumber = 2, VerseNumber = 1, Text = "E foi-se um homem da casa de Levi." });
+        db.SaveChanges();
     }
 
     protected override void Dispose(bool disposing)

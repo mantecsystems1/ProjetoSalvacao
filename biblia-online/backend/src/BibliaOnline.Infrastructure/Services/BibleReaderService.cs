@@ -66,30 +66,41 @@ public sealed class BibleReaderService(AppDbContext db) : IBibleReaderService
 
     public async Task<IReadOnlyList<BookListItemDto>> GetBooksAsync(Guid bibleVersionId, CancellationToken ct = default)
     {
+        // Só livros que têm texto nesta versão (um Novo Testamento sozinho não lista Gênesis).
+        // O MAX usa o índice único (versão, livro, capítulo, versículo).
         return await db.BookTitles.AsNoTracking()
             .Where(t => t.BibleVersionId == bibleVersionId)
-            .OrderBy(t => t.Book.CanonicalNumber)
-            .Select(t => new BookListItemDto(t.Book.Id, t.Book.CanonicalNumber, t.Book.Slug, t.Title))
+            .Select(t => new
+            {
+                t.Book.Id,
+                t.Book.CanonicalNumber,
+                t.Book.Slug,
+                t.Title,
+                ChapterCount = db.Verses
+                    .Where(v => v.BibleVersionId == bibleVersionId && v.BookId == t.BookId)
+                    .Max(v => (int?)v.ChapterNumber) ?? 0
+            })
+            .Where(b => b.ChapterCount > 0)
+            .OrderBy(b => b.CanonicalNumber)
+            .Select(b => new BookListItemDto(b.Id, b.CanonicalNumber, b.Slug, b.Title, b.ChapterCount))
             .ToListAsync(ct);
     }
 
     public async Task<ChapterDto?> GetChapterAsync(Guid bibleVersionId, string bookSlug, int chapterNumber, CancellationToken ct = default)
     {
         var version = await db.BibleVersions.AsNoTracking()
-            .Include(v => v.Language)
-            .FirstOrDefaultAsync(v => v.Id == bibleVersionId, ct);
+            .Where(v => v.Id == bibleVersionId)
+            .Select(v => new { v.Code, v.Name, LanguageCode = v.Language.Code })
+            .FirstOrDefaultAsync(ct);
         if (version is null)
             return null;
 
-        var book = await db.Books.AsNoTracking().FirstOrDefaultAsync(b => b.Slug == bookSlug, ct);
-        if (book is null)
+        var books = await GetBooksAsync(bibleVersionId, ct);
+        var index = books.ToList().FindIndex(b => b.Slug == bookSlug);
+        if (index < 0)
             return null;
-
-        var title = await db.BookTitles.AsNoTracking()
-            .Where(t => t.BibleVersionId == bibleVersionId && t.BookId == book.Id)
-            .Select(t => t.Title)
-            .FirstOrDefaultAsync(ct);
-        if (title is null)
+        var book = books[index];
+        if (chapterNumber < 1 || chapterNumber > book.ChapterCount)
             return null;
 
         var verses = await db.Verses.AsNoTracking()
@@ -104,10 +115,39 @@ public sealed class BibleReaderService(AppDbContext db) : IBibleReaderService
         return new ChapterDto(
             bibleVersionId,
             version.Code,
+            version.Name,
+            version.LanguageCode,
             book.Id,
             book.Slug,
-            title,
+            book.Title,
             chapterNumber,
+            book.ChapterCount,
+            PreviousChapter(books, index, chapterNumber),
+            NextChapter(books, index, chapterNumber),
             verses);
+    }
+
+    /// <summary>Capítulo anterior; no capítulo 1, o último capítulo do livro anterior.</summary>
+    internal static ChapterRefDto? PreviousChapter(IReadOnlyList<BookListItemDto> books, int bookIndex, int chapter)
+    {
+        var book = books[bookIndex];
+        if (chapter > 1)
+            return new ChapterRefDto(book.Slug, book.Title, chapter - 1);
+        if (bookIndex == 0)
+            return null;
+        var previous = books[bookIndex - 1];
+        return new ChapterRefDto(previous.Slug, previous.Title, previous.ChapterCount);
+    }
+
+    /// <summary>Próximo capítulo; no último, o capítulo 1 do próximo livro. Null no fim de Apocalipse.</summary>
+    internal static ChapterRefDto? NextChapter(IReadOnlyList<BookListItemDto> books, int bookIndex, int chapter)
+    {
+        var book = books[bookIndex];
+        if (chapter < book.ChapterCount)
+            return new ChapterRefDto(book.Slug, book.Title, chapter + 1);
+        if (bookIndex == books.Count - 1)
+            return null;
+        var next = books[bookIndex + 1];
+        return new ChapterRefDto(next.Slug, next.Title, 1);
     }
 }

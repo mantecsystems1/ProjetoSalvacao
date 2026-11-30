@@ -20,25 +20,17 @@ function buildChapterText(chapter: Chapter) {
   return chapter.verses.map((verse) => `${verse.verseNumber}. ${verse.text}`).join(" ");
 }
 
-function getPreferredVoice(voices: SpeechSynthesisVoice[], versionCode: string | undefined) {
-  const normalizedCode = versionCode?.toLowerCase() ?? "";
+/** Voz no idioma da versão (vem da API, ex.: "pt-BR", "en"); prefere o dialeto exato. */
+function getPreferredVoice(voices: SpeechSynthesisVoice[], languageCode: string | undefined) {
+  const lang = (languageCode ?? "pt-BR").toLowerCase();
+  const base = lang.split("-")[0];
 
-  const isEnglishVersion = ["web", "webp", "engwebp", "bsb", "kjv2006"].includes(normalizedCode);
-  const isPortugueseVersion = ["onbv", "poronbv"].includes(normalizedCode) || normalizedCode.startsWith("pt");
-
-  if (isEnglishVersion) {
-    const englishVoice = voices.find((voice) => voice.lang.toLowerCase().startsWith("en"));
-    return englishVoice ?? voices[0] ?? null;
-  }
-
-  if (isPortugueseVersion) {
-    const portugueseVoice = voices.find((voice) => voice.lang.toLowerCase().startsWith("pt"));
-    return portugueseVoice ?? voices[0] ?? null;
-  }
-
-  const preferPt = voices.find((voice) => voice.lang.toLowerCase().startsWith("pt"));
-  const preferEn = voices.find((voice) => voice.lang.toLowerCase().startsWith("en"));
-  return preferPt ?? preferEn ?? voices[0] ?? null;
+  return (
+    voices.find((voice) => voice.lang.toLowerCase() === lang) ??
+    voices.find((voice) => voice.lang.toLowerCase().startsWith(base)) ??
+    voices[0] ??
+    null
+  );
 }
 
 function verseFavoriteId(versionCode: string, bookSlug: string, chapterNumber: number, verseNumber: number) {
@@ -159,7 +151,7 @@ export function ReaderVerseList({ chapter }: { chapter: Chapter }) {
     const updateVoices = () => {
       const availableVoices = synth.getVoices();
       setVoices(availableVoices);
-      const preferred = getPreferredVoice(availableVoices, chapter.versionCode);
+      const preferred = getPreferredVoice(availableVoices, chapter.languageCode);
       if (preferred) {
         setVoiceLang(preferred.lang);
       }
@@ -168,7 +160,7 @@ export function ReaderVerseList({ chapter }: { chapter: Chapter }) {
     updateVoices();
     synth.addEventListener("voiceschanged", updateVoices);
     return () => synth.removeEventListener("voiceschanged", updateVoices);
-  }, [chapter.versionCode]);
+  }, [chapter.languageCode]);
 
   useEffect(() => {
     return () => {
@@ -211,7 +203,7 @@ export function ReaderVerseList({ chapter }: { chapter: Chapter }) {
       utterance.lang = voiceLang;
     }
 
-    const preferredVoice = getPreferredVoice(voices, chapter.versionCode);
+    const preferredVoice = getPreferredVoice(voices, chapter.languageCode);
     if (preferredVoice) {
       utterance.voice = preferredVoice;
     }

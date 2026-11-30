@@ -19,17 +19,25 @@ public record BibleVersionDto(
     bool AllowCommercialUse,
     bool AllowDerivatives);
 
-public record BookListItemDto(Guid Id, int CanonicalNumber, string Slug, string Title);
+public record BookListItemDto(Guid Id, int CanonicalNumber, string Slug, string Title, int ChapterCount);
+
+/// <summary>Aponta para um capítulo (usado na navegação anterior/próximo, inclusive entre livros).</summary>
+public record ChapterRefDto(string BookSlug, string BookTitle, int ChapterNumber);
 
 public record VerseDto(int VerseNumber, string Text);
 
 public record ChapterDto(
     Guid BibleVersionId,
     string VersionCode,
+    string VersionName,
+    string LanguageCode,
     Guid BookId,
     string BookSlug,
     string BookTitle,
     int ChapterNumber,
+    int ChapterCount,
+    ChapterRefDto? Previous,
+    ChapterRefDto? Next,
     IReadOnlyList<VerseDto> Verses);
 
 public record SearchHitDto(
