@@ -103,6 +103,7 @@ public sealed class GameService(AppDbContext db, TimeProvider clock) : IGameServ
         var correctAnswers = attempts.Where(a => a.Game == GameKinds.Quiz).Sum(a => a.Score);
         var puzzlesSolved = attempts.Count(a => a.Game == GameKinds.VersePuzzle && a.Score == a.Total);
         var memorized = attempts.Count(a => a.Game == GameKinds.Memorize && a.Score == a.Total);
+        var charactersGuessed = attempts.Count(a => a.Game == GameKinds.MysteryCharacter && a.Score > 0);
 
         AchievementDto Item(string code, string title, string description, int progress, int goal) =>
             new(code, title, description, progress >= goal, Math.Min(progress, goal), goal);
@@ -118,6 +119,7 @@ public sealed class GameService(AppDbContext db, TimeProvider clock) : IGameServ
             Item("cinquenta-acertos", "50 acertos", "Acerte 50 perguntas no quiz.", correctAnswers, 50),
             Item("montador", "Montador de versículos", "Monte 10 versículos na ordem certa.", puzzlesSolved, 10),
             Item("palavra-guardada", "Palavra guardada", "Memorize 5 versículos.", memorized, 5),
+            Item("detetive", "Detetive bíblico", "Descubra 10 personagens misteriosos.", charactersGuessed, 10),
         });
     }
 
