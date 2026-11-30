@@ -58,7 +58,15 @@ public sealed class UserLibraryService(AppDbContext db) : IUserLibraryService
             VerseNumber = request.VerseNumber
         };
         db.FavoriteVerses.Add(fav);
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
+        {
+            // Dois cliques simultâneos no mesmo versículo.
+            throw new InvalidOperationException("Versículo já está nos favoritos.");
+        }
 
         return await (
             from f in db.FavoriteVerses.AsNoTracking()
@@ -138,6 +146,13 @@ public sealed class UserLibraryService(AppDbContext db) : IUserLibraryService
         else
             existing.LastReadAtUtc = now;
 
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
+        {
+            // Outra requisição registrou o mesmo capítulo ao mesmo tempo: o histórico já está certo.
+        }
     }
 }

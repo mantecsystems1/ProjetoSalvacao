@@ -4,8 +4,11 @@ using BibliaOnline.Application;
 using BibliaOnline.Application.Abstractions;
 using BibliaOnline.Infrastructure;
 using BibliaOnline.Infrastructure.Persistence;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.OpenApi.Models;
+using System.Net;
 using System.Threading.RateLimiting;
+using IPNetwork = Microsoft.AspNetCore.HttpOverrides.IPNetwork;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +17,22 @@ builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    // Só aceita o cabeçalho vindo de proxies em redes privadas (overlay do Docker/Traefik).
+    // ForwardLimit = 1 usa a entrada que o próprio Traefik acrescentou, que o cliente não forja.
+    options.ForwardLimit = 1;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+    foreach (var network in builder.Configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>()
+                            ?? new[] { "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8" })
+    {
+        var parts = network.Split('/');
+        options.KnownNetworks.Add(new IPNetwork(IPAddress.Parse(parts[0]), int.Parse(parts[1])));
+    }
+});
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -39,7 +58,7 @@ builder.Services.AddRateLimiter(options =>
 
     options.AddPolicy("search", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
-            httpContext.User.Identity?.Name ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            httpContext.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 120,
@@ -50,7 +69,7 @@ builder.Services.AddRateLimiter(options =>
 
     options.AddPolicy("admin", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
-            httpContext.User.Identity?.Name ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            httpContext.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 3,
@@ -89,7 +108,11 @@ builder.Services.AddCors(o =>
 
 var app = builder.Build();
 
+// Atrás do Traefik, o IP do cliente vem em X-Forwarded-For. Sem isto o rate limit
+// enxerga só o IP do proxy e todos os usuários dividem o mesmo limite.
+app.UseForwardedHeaders();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 
 var swaggerEnabled = app.Environment.IsDevelopment() || builder.Configuration.GetValue("Swagger:Enabled", false);
 if (swaggerEnabled)
@@ -100,9 +123,11 @@ if (swaggerEnabled)
 
 app.UseCors("frontend");
 
+// A autenticação vem antes do rate limit para que as políticas possam
+// particionar por usuário logado em vez de só por IP.
+app.UseAuthentication();
 app.UseRateLimiter();
 app.UseOutputCache();
-app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

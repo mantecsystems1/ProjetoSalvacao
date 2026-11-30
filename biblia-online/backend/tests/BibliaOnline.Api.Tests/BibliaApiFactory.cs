@@ -1,5 +1,6 @@
 using BibliaOnline.Infrastructure.Persistence;
 using BibliaOnline.Infrastructure.Persistence.Seed;
+using BibliaOnline.Infrastructure.Search;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
@@ -16,7 +17,6 @@ namespace BibliaOnline.Api.Tests;
 /// </summary>
 public sealed class BibliaApiFactory : WebApplicationFactory<Program>
 {
-    public const string AdminEmail = "admin@example.com";
 
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
@@ -28,7 +28,6 @@ public sealed class BibliaApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:Audience", "biblia-tests-clients");
         builder.UseSetting("Jwt:SigningKey", "chave_de_teste_com_mais_de_32_caracteres_ok");
         builder.UseSetting("Jwt:AccessTokenMinutes", "60");
-        builder.UseSetting("Jwt:AdminEmails:0", AdminEmail);
         builder.UseSetting("Meilisearch:Url", "http://127.0.0.1:1");
         builder.UseSetting("Meilisearch:ApiKey", "test");
         builder.UseSetting("Meilisearch:SyncOnStartup", "false");
@@ -37,7 +36,7 @@ public sealed class BibliaApiFactory : WebApplicationFactory<Program>
         {
             RemoveAll(services, typeof(DbContextOptions<AppDbContext>));
             RemoveAll(services, typeof(AppDbContext));
-            foreach (var d in services.Where(d => d.ImplementationType == typeof(DbBootstrapHostedService)).ToList())
+            foreach (var d in services.Where(d => d.ImplementationType == typeof(DbBootstrapHostedService) || d.ImplementationType == typeof(SearchIndexSyncService)).ToList())
                 services.Remove(d);
 
             _connection.Open();

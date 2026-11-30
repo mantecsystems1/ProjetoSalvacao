@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 
 namespace BibliaOnline.Infrastructure.Services;
 
-public sealed class VerseSearchService(IOptions<MeilisearchOptions> options, ILogger<VerseSearchService> log) : IVerseSearchService
+public sealed class VerseSearchService(MeilisearchClient client, IOptions<MeilisearchOptions> options, ILogger<VerseSearchService> log) : IVerseSearchService
 {
     private readonly MeilisearchOptions _opt = options.Value;
 
@@ -25,7 +25,6 @@ public sealed class VerseSearchService(IOptions<MeilisearchOptions> options, ILo
 
         try
         {
-            var client = new MeilisearchClient(_opt.Url, _opt.ApiKey);
             var index = client.Index(_opt.VersesIndex);
 
             var sq = new SearchQuery
