@@ -73,6 +73,10 @@ jobs:
 
       - name: Validar importador bíblico
         working-directory: biblia-online/imports
+        env:
+          # Valida os arquivos deste commit. O IMPORTS_DIR do job aponta para a cópia
+          # do servidor, que só é sincronizada depois, no passo de deploy.
+          IMPORTS_DIR: ${{ github.workspace }}/biblia-online/imports
         run: |
           npm ci
           npm test
