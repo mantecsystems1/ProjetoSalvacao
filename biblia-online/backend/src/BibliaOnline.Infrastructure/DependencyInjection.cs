@@ -47,6 +47,8 @@ public static class DependencyInjection
         services.AddScoped<IUserLibraryService, UserLibraryService>();
         services.AddScoped<IVerseSearchService, VerseSearchService>();
         services.AddScoped<IIndexingService, IndexingService>();
+        services.AddScoped<IGameService, GameService>();
+        services.AddSingleton(TimeProvider.System);
 
         var jwt = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
         if (string.IsNullOrWhiteSpace(jwt.SigningKey) || jwt.SigningKey.Length < 32)

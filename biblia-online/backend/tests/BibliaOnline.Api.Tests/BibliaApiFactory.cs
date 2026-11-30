@@ -16,7 +16,7 @@ namespace BibliaOnline.Api.Tests;
 /// e desligando o bootstrap (migrations + Meilisearch) que roda no startup.
 /// O Meilisearch aponta para uma porta fechada, então a busca responde como indisponível.
 /// </summary>
-public sealed class BibliaApiFactory : WebApplicationFactory<Program>
+public class BibliaApiFactory : WebApplicationFactory<Program>
 {
 
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
@@ -54,6 +54,7 @@ public sealed class BibliaApiFactory : WebApplicationFactory<Program>
         db.Database.EnsureCreated();
         SampleBibleSeed.ApplyAsync(db, CancellationToken.None).GetAwaiter().GetResult();
         AddExodus(db);
+        SeedExtra(db);
 
         return host;
     }
@@ -69,6 +70,11 @@ public sealed class BibliaApiFactory : WebApplicationFactory<Program>
             new Verse { BibleVersionId = SampleBibleSeed.VersionPtSample, BookId = BookExodus, ChapterNumber = 1, VerseNumber = 1, Text = "Estes, pois, são os nomes dos filhos de Israel." },
             new Verse { BibleVersionId = SampleBibleSeed.VersionPtSample, BookId = BookExodus, ChapterNumber = 2, VerseNumber = 1, Text = "E foi-se um homem da casa de Levi." });
         db.SaveChanges();
+    }
+
+    /// <summary>Dados extras para fixtures específicas (ex.: jogos precisam de mais livros).</summary>
+    protected virtual void SeedExtra(AppDbContext db)
+    {
     }
 
     protected override void Dispose(bool disposing)

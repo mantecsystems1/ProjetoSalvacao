@@ -183,6 +183,36 @@ namespace BibliaOnline.Infrastructure.Persistence.Migrations
                     b.ToTable("favorite_verses", (string)null);
                 });
 
+            modelBuilder.Entity("BibliaOnline.Domain.Entities.GameAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("PlayedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Game");
+
+                    b.ToTable("game_attempts", (string)null);
+                });
+
             modelBuilder.Entity("BibliaOnline.Domain.Entities.Language", b =>
                 {
                     b.Property<Guid>("Id")
@@ -368,6 +398,17 @@ namespace BibliaOnline.Infrastructure.Persistence.Migrations
                     b.Navigation("BibleVersion");
 
                     b.Navigation("Book");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("BibliaOnline.Domain.Entities.GameAttempt", b =>
+                {
+                    b.HasOne("BibliaOnline.Domain.Entities.UserAccount", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });
