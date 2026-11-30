@@ -1,4 +1,5 @@
 using BibliaOnline.Application.Abstractions;
+using BibliaOnline.Api.Controllers;
 using BibliaOnline.Application.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +9,7 @@ namespace BibliaOnline.Api.Controllers.V1;
 [ApiController]
 [Authorize]
 [Route("api/v1/me")]
-public sealed class MeController(ICurrentUser current, IUserLibraryService library) : ControllerBase
+public sealed class MeController(ICurrentUser current, IUserLibraryService library) : ApiControllerBase
 {
     [HttpGet("favorites")]
     public async Task<IActionResult> Favorites(CancellationToken ct)
@@ -30,7 +31,7 @@ public sealed class MeController(ICurrentUser current, IUserLibraryService libra
         }
         catch (InvalidOperationException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return Problem(StatusCodes.Status400BadRequest, ex.Message);
         }
     }
 
@@ -70,7 +71,7 @@ public sealed class MeController(ICurrentUser current, IUserLibraryService libra
         }
         catch (InvalidOperationException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return Problem(StatusCodes.Status400BadRequest, ex.Message);
         }
     }
 

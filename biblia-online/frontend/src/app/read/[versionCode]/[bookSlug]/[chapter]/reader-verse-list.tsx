@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Volume2, VolumeX, Heart, Copy, Check, Type, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { useAuthStore } from "@/stores/auth-store";
 import { useBibleStore } from "@/stores/bible-store";
 import type { Chapter, ReadingHistoryItem } from "@/lib/types";

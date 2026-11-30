@@ -1,4 +1,5 @@
 using BibliaOnline.Application.Abstractions;
+using BibliaOnline.Api.Controllers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +9,7 @@ namespace BibliaOnline.Api.Controllers.V1;
 [ApiController]
 [Authorize(Policy = "Admin")]
 [Route("api/v1/admin")]
-public sealed class AdminIndexingController(IIndexingService indexing, ILogger<AdminIndexingController> log) : ControllerBase
+public sealed class AdminIndexingController(IIndexingService indexing, ILogger<AdminIndexingController> log) : ApiControllerBase
 {
     [HttpPost("search/reindex")]
     [EnableRateLimiting("admin")]
@@ -23,7 +24,7 @@ public sealed class AdminIndexingController(IIndexingService indexing, ILogger<A
 
         var outcome = await indexing.ReindexAllVersesAsync(ct);
         if (outcome == ReindexOutcome.AlreadyRunning)
-            return Conflict(new { message = "Uma reindexação já está em andamento." });
+            return Problem(StatusCodes.Status409Conflict, "Uma reindexação já está em andamento.");
 
         log.LogInformation("Reindexação de busca executada por {User}.", User.Identity?.Name ?? "unknown");
         return Ok(new { ok = true });

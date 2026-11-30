@@ -37,6 +37,20 @@ public sealed class AuthEndpointsTests(BibliaApiFactory factory) : IClassFixture
     }
 
     [Fact]
+    public async Task Errors_UseProblemDetails_WithMessageAndFieldErrors()
+    {
+        var res = await _client.PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest("nao-e-email", "123", "Nome"));
+
+        Assert.Equal("application/problem+json", res.Content.Headers.ContentType?.MediaType);
+        var body = await res.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        Assert.Equal(400, body.GetProperty("status").GetInt32());
+        Assert.Equal("Erro de validação.", body.GetProperty("message").GetString());
+        var fields = body.GetProperty("errors").EnumerateArray().Select(e => e.GetProperty("propertyName").GetString()).ToList();
+        Assert.Contains("Email", fields);
+        Assert.Contains("Password", fields);
+    }
+
+    [Fact]
     public async Task Login_SucceedsWithCorrectPassword_AndFailsWithWrongOne()
     {
         var email = $"login-{Guid.NewGuid():N}@example.com";
