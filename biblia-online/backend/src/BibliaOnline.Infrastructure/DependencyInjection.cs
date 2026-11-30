@@ -48,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<IVerseSearchService, VerseSearchService>();
         services.AddScoped<IIndexingService, IndexingService>();
         services.AddScoped<IGameService, GameService>();
+        services.AddScoped<IChallengeService, ChallengeService>();
         services.AddSingleton(TimeProvider.System);
 
         var jwt = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();

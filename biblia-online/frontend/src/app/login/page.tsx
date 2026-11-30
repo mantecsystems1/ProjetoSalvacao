@@ -14,6 +14,7 @@ import { api } from "@/lib/api-client";
 import { useAuthStore } from "@/stores/auth-store";
 import { useBibleStore } from "@/stores/bible-store";
 import { syncLocalFavoritesToAccount } from "@/lib/user-library-api";
+import { safeNextPath } from "@/lib/challenges-api";
 
 type AuthResponse = {
   accessToken: string;
@@ -89,7 +90,8 @@ export default function LoginPage() {
         synced.forEach(removeFavorite);
       }
 
-      router.push("/perfil");
+      // ?next=/desafio/X leva de volta para onde a pessoa estava (só caminhos internos).
+      router.push(safeNextPath(new URLSearchParams(window.location.search).get("next")) ?? "/perfil");
       router.refresh();
     } catch (err) {
       setError(getApiErrorMessage(err, mode === "login" ? "Não foi possível entrar." : "Não foi possível registrar."));
