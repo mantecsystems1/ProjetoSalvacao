@@ -61,4 +61,19 @@ describe("BibleParsers.parseUSFM", () => {
     assert.equal(verses.length, 1);
     assert.equal(verses[0].text, "Paulo, servo de Cristo.");
   });
+
+  it("drops verses whose only content is a footnote", () => {
+    const verses = BibleParsers.parseUSFM(
+      [
+        "\\id ACT",
+        "\\c 28",
+        "\\v 28 Seja-vos pois notório que esta salvação de Deus é enviada aos gentios.",
+        "\\v 29  \\f + \\fr 28:29 \\ft N4 não contém todo o versículo 29 \\f*",
+        "\\v 30 E Paulo ficou dois anos inteiros em sua própria casa alugada.",
+      ].join("\n"),
+      metadata,
+    );
+
+    assert.deepEqual(verses.map((verse) => verse.number), [28, 30]);
+  });
 });

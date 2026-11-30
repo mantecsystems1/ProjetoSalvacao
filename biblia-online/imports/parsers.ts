@@ -187,7 +187,8 @@ export class BibleParsers {
             }
         }
 
-        return verses;
+        // Versículos sem texto (ex.: só uma nota dizendo que o versículo não consta no manuscrito) não são gravados.
+        return verses.filter((verse) => verse.text.length > 0);
     }
 
     /**

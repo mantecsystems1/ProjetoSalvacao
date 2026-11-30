@@ -26,6 +26,20 @@ const versions: VersionMetadata[] = [
         allowDerivatives: true
     },
     {
+        code: 'BLIVRE',
+        name: 'Bíblia Livre',
+        languageCode: 'pt-BR',
+        licenseName: 'CC BY 3.0 BR',
+        licenseUrl: 'https://creativecommons.org/licenses/by/3.0/br/',
+        source: 'eBible.org / Bíblia Livre',
+        sourceUrl: 'https://ebible.org/find/details.php?id=porbr2018',
+        copyright: 'Bíblia Livre, Copyright © 2018 Diego Santos, Mario Sérgio e Marco Teles (http://sites.google.com/site/biblialivre/). Licença Creative Commons Atribuição 3.0 Brasil. Reprodução permitida desde que devidamente mencionados fonte e autores.',
+        attributionRequired: true,
+        shareAlikeRequired: false,
+        allowCommercialUse: true,
+        allowDerivatives: true
+    },
+    {
         code: 'WEB',
         name: 'World English Bible',
         languageCode: 'en',
