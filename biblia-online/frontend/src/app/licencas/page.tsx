@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getServerApiUrl } from "@/lib/env";
 import type { BibleVersion } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { STORIES } from "@/data/stories";
 
 export const dynamic = "force-dynamic";
 
@@ -154,6 +155,24 @@ export default async function LicensesPage() {
           </a>
           .
         </p>
+      </section>
+
+      <section className="space-y-2 rounded-2xl border border-border/80 bg-card p-5 text-sm">
+        <h2 className="font-display text-xl font-bold">Ilustrações das histórias</h2>
+        <p className="text-muted-foreground">
+          As ilustrações das histórias do Bíblia Kids são cartões bíblicos da Providence Lithograph Company, publicados nos
+          Estados Unidos entre 1898 e 1907 e hoje em domínio público. Cópias obtidas no Wikimedia Commons:
+        </p>
+        <ul className="grid gap-1 text-muted-foreground sm:grid-cols-2">
+          {STORIES.map((story) => (
+            <li key={story.id}>
+              <a href={story.credit.url} target="_blank" rel="noopener noreferrer" className="underline">
+                “{story.credit.title}” ({story.credit.year})
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="text-muted-foreground">Os desenhos para colorir foram feitos para este site. Os textos das histórias são recontados para crianças.</p>
       </section>
     </div>
   );
