@@ -9,6 +9,10 @@ namespace BibliaOnline.Infrastructure.Services;
 
 public sealed class AuthService(AppDbContext db, IJwtTokenIssuer jwt) : IAuthService
 {
+    // Hash fixo usado quando o e-mail não existe, para o login levar o mesmo tempo
+    // nos dois casos e não revelar quais e-mails estão cadastrados.
+    private static readonly string DummyHash = BCrypt.Net.BCrypt.HashPassword("biblia-online-dummy-password");
+
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
     {
         var normalized = request.Email.Trim().ToLowerInvariant();
@@ -22,20 +26,32 @@ public sealed class AuthService(AppDbContext db, IJwtTokenIssuer jwt) : IAuthSer
             DisplayName = request.DisplayName.Trim()
         };
         db.Users.Add(user);
-        await db.SaveChangesAsync(ct);
 
-        var token = jwt.CreateAccessToken(user.Id, user.Email, user.DisplayName, out var exp);
-        return new AuthResponse(token, exp, new UserDto(user.Id, user.Email, user.DisplayName));
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
+        {
+            // Dois cadastros simultâneos com o mesmo e-mail.
+            throw new InvalidOperationException("Email já cadastrado.");
+        }
+
+        return Issue(user);
     }
 
     public async Task<AuthResponse?> LoginAsync(LoginRequest request, CancellationToken ct = default)
     {
         var normalized = request.Email.Trim().ToLowerInvariant();
-        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == normalized, ct);
-        if (user is null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
-            return null;
+        var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == normalized, ct);
 
-        var token = jwt.CreateAccessToken(user.Id, user.Email, user.DisplayName, out var exp);
+        var passwordOk = BCrypt.Net.BCrypt.Verify(request.Password, user?.PasswordHash ?? DummyHash);
+        return user is not null && passwordOk ? Issue(user) : null;
+    }
+
+    private AuthResponse Issue(UserAccount user)
+    {
+        var token = jwt.CreateAccessToken(user.Id, user.Email, user.DisplayName, user.IsAdmin, out var exp);
         return new AuthResponse(token, exp, new UserDto(user.Id, user.Email, user.DisplayName));
     }
 }

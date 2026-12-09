@@ -2,6 +2,8 @@
 
 O schema é gerenciado pelo **Entity Framework Core** (`backend/src/BibliaOnline.Infrastructure/Persistence/Migrations`).
 
+As migrations EF são a fonte única do schema. Elas são aplicadas automaticamente quando a API sobe (com lock entre réplicas).
+
 Na primeira execução da API (ou container `api`), o hosted service `DbBootstrapHostedService`:
 
 1. executa `Migrate()`;

@@ -1,5 +1,7 @@
 using BibliaOnline.Application.Abstractions;
+using BibliaOnline.Api.Controllers;
 using BibliaOnline.Application.Dtos;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,7 +10,7 @@ namespace BibliaOnline.Api.Controllers.V1;
 [ApiController]
 [Authorize]
 [Route("api/v1/me")]
-public sealed class MeController(ICurrentUser current, IUserLibraryService library) : ControllerBase
+public sealed class MeController(ICurrentUser current, IUserLibraryService library) : ApiControllerBase
 {
     [HttpGet("favorites")]
     public async Task<IActionResult> Favorites(CancellationToken ct)
@@ -30,7 +32,7 @@ public sealed class MeController(ICurrentUser current, IUserLibraryService libra
         }
         catch (InvalidOperationException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return Problem(StatusCodes.Status400BadRequest, ex.Message);
         }
     }
 
@@ -70,8 +72,33 @@ public sealed class MeController(ICurrentUser current, IUserLibraryService libra
         }
         catch (InvalidOperationException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return Problem(StatusCodes.Status400BadRequest, ex.Message);
         }
+    }
+
+    [HttpPost("games/attempts")]
+    public async Task<IActionResult> RecordAttempt(
+        [FromBody] RecordAttemptRequest body,
+        [FromServices] IValidator<RecordAttemptRequest> validator,
+        [FromServices] IGameService games,
+        CancellationToken ct)
+    {
+        if (!TryUser(out var uid))
+            return Unauthorized();
+        var vr = await validator.ValidateAsync(body, ct);
+        if (!vr.IsValid)
+            return ValidationFailed(vr);
+
+        await games.RecordAttemptAsync(uid, body, ct);
+        return NoContent();
+    }
+
+    [HttpGet("achievements")]
+    public async Task<IActionResult> Achievements([FromServices] IGameService games, CancellationToken ct)
+    {
+        if (!TryUser(out var uid))
+            return Unauthorized();
+        return Ok(await games.GetAchievementsAsync(uid, ct));
     }
 
     private bool TryUser(out Guid uid)

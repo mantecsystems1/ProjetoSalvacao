@@ -1,0 +1,614 @@
+[
+ {
+  "id": "jerusalem",
+  "name": "Jerusalém",
+  "lat": 31.7767,
+  "lon": 35.2342,
+  "confident": true,
+  "mentions": 955,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a15257a/jerusalem"
+ },
+ {
+  "id": "belem",
+  "name": "Belém",
+  "lat": 31.7043,
+  "lon": 35.2076,
+  "confident": true,
+  "mentions": 52,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a112427/bethlehem-1"
+ },
+ {
+  "id": "nazare",
+  "name": "Nazaré",
+  "lat": 32.7021,
+  "lon": 35.2977,
+  "confident": true,
+  "mentions": 32,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/af5884f/nazareth"
+ },
+ {
+  "id": "cafarnaum",
+  "name": "Cafarnaum",
+  "lat": 32.8811,
+  "lon": 35.575,
+  "confident": false,
+  "mentions": 18,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/af2161c/capernaum"
+ },
+ {
+  "id": "jerico",
+  "name": "Jericó",
+  "lat": 31.8717,
+  "lon": 35.4446,
+  "confident": true,
+  "mentions": 63,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a231f80/jericho-1"
+ },
+ {
+  "id": "betania",
+  "name": "Betânia",
+  "lat": 31.7717,
+  "lon": 35.2559,
+  "confident": false,
+  "mentions": 12,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a4f35bc/bethany-1"
+ },
+ {
+  "id": "hebrom",
+  "name": "Hebrom",
+  "lat": 31.5251,
+  "lon": 35.1022,
+  "confident": true,
+  "mentions": 62,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a85151a/hebron"
+ },
+ {
+  "id": "berseba",
+  "name": "Berseba",
+  "lat": 31.2447,
+  "lon": 34.8408,
+  "confident": false,
+  "mentions": 10,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a075d61/beersheba-2"
+ },
+ {
+  "id": "siquem",
+  "name": "Siquém",
+  "lat": 32.2136,
+  "lon": 35.2819,
+  "confident": true,
+  "mentions": 45,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/adf74d4/shechem"
+ },
+ {
+  "id": "betel",
+  "name": "Betel",
+  "lat": 31.9228,
+  "lon": 35.2414,
+  "confident": false,
+  "mentions": 69,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a64f355/bethel-1"
+ },
+ {
+  "id": "samaria",
+  "name": "Samaria",
+  "lat": 32.2761,
+  "lon": 35.195,
+  "confident": true,
+  "mentions": 113,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a041bb3/samaria-1"
+ },
+ {
+  "id": "damasco",
+  "name": "Damasco",
+  "lat": 33.5111,
+  "lon": 36.3064,
+  "confident": true,
+  "mentions": 58,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a69c1d4/damascus"
+ },
+ {
+  "id": "antioquia",
+  "name": "Antioquia da Síria",
+  "lat": 36.2267,
+  "lon": 36.1717,
+  "confident": true,
+  "mentions": 18,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/ae41ab4/antioch-1"
+ },
+ {
+  "id": "antioquia-pisidia",
+  "name": "Antioquia da Pisídia",
+  "lat": 38.3061,
+  "lon": 31.1892,
+  "confident": true,
+  "mentions": 4,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a6c704a/antioch-2"
+ },
+ {
+  "id": "tarso",
+  "name": "Tarso",
+  "lat": 36.913,
+  "lon": 34.8921,
+  "confident": true,
+  "mentions": 5,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a666ea0/tarsus"
+ },
+ {
+  "id": "efeso",
+  "name": "Éfeso",
+  "lat": 37.9391,
+  "lon": 27.3407,
+  "confident": true,
+  "mentions": 20,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a5feb15/ephesus"
+ },
+ {
+  "id": "corinto",
+  "name": "Corinto",
+  "lat": 37.9058,
+  "lon": 22.8787,
+  "confident": true,
+  "mentions": 11,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a6f437a/corinth"
+ },
+ {
+  "id": "atenas",
+  "name": "Atenas",
+  "lat": 37.9719,
+  "lon": 23.7267,
+  "confident": true,
+  "mentions": 6,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a1fe6e7/athens"
+ },
+ {
+  "id": "roma",
+  "name": "Roma",
+  "lat": 41.8922,
+  "lon": 12.4852,
+  "confident": true,
+  "mentions": 15,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/afc8e7a/rome"
+ },
+ {
+  "id": "filipos",
+  "name": "Filipos",
+  "lat": 41.0121,
+  "lon": 24.2846,
+  "confident": true,
+  "mentions": 4,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a49e1d0/philippi"
+ },
+ {
+  "id": "tessalonica",
+  "name": "Tessalônica",
+  "lat": 40.6378,
+  "lon": 22.9458,
+  "confident": true,
+  "mentions": 9,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/afa9d8e/thessalonica"
+ },
+ {
+  "id": "bereia",
+  "name": "Bereia",
+  "lat": 40.5183,
+  "lon": 22.2,
+  "confident": true,
+  "mentions": 6,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a62fe31/berea"
+ },
+ {
+  "id": "troade",
+  "name": "Trôade",
+  "lat": 39.7519,
+  "lon": 26.1586,
+  "confident": true,
+  "mentions": 6,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a91c509/troas"
+ },
+ {
+  "id": "salamina",
+  "name": "Salamina",
+  "lat": 35.1849,
+  "lon": 33.9019,
+  "confident": true,
+  "mentions": 1,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/afa863b/salamis"
+ },
+ {
+  "id": "pafos",
+  "name": "Pafos",
+  "lat": 34.7557,
+  "lon": 32.4042,
+  "confident": true,
+  "mentions": 2,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a314765/paphos"
+ },
+ {
+  "id": "perge",
+  "name": "Perge",
+  "lat": 36.9604,
+  "lon": 30.8537,
+  "confident": true,
+  "mentions": 3,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/aff04b8/perga"
+ },
+ {
+  "id": "iconio",
+  "name": "Icônio",
+  "lat": 37.8722,
+  "lon": 32.4923,
+  "confident": true,
+  "mentions": 6,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/ae425aa/iconium"
+ },
+ {
+  "id": "listra",
+  "name": "Listra",
+  "lat": 37.6017,
+  "lon": 32.3384,
+  "confident": true,
+  "mentions": 6,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/af0719d/lystra"
+ },
+ {
+  "id": "derbe",
+  "name": "Derbe",
+  "lat": 37.3486,
+  "lon": 33.3615,
+  "confident": false,
+  "mentions": 5,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/aa401a9/derbe"
+ },
+ {
+  "id": "cesareia",
+  "name": "Cesareia",
+  "lat": 32.5,
+  "lon": 34.8917,
+  "confident": true,
+  "mentions": 18,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a58735e/caesarea"
+ },
+ {
+  "id": "jope",
+  "name": "Jope",
+  "lat": 32.0545,
+  "lon": 34.753,
+  "confident": true,
+  "mentions": 14,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/ae023a9/joppa"
+ },
+ {
+  "id": "mileto",
+  "name": "Mileto",
+  "lat": 37.5311,
+  "lon": 27.2756,
+  "confident": true,
+  "mentions": 3,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a55027d/miletus"
+ },
+ {
+  "id": "malta",
+  "name": "Malta",
+  "lat": 35.9335,
+  "lon": 14.4117,
+  "confident": true,
+  "mentions": 1,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a57835d/malta"
+ },
+ {
+  "id": "sidom",
+  "name": "Sidom",
+  "lat": 33.561,
+  "lon": 35.3719,
+  "confident": true,
+  "mentions": 37,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a98e4d7/sidon"
+ },
+ {
+  "id": "tiro",
+  "name": "Tiro",
+  "lat": 33.2708,
+  "lon": 35.1961,
+  "confident": true,
+  "mentions": 64,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a160272/tyre"
+ },
+ {
+  "id": "babilonia",
+  "name": "Babilônia",
+  "lat": 32.5433,
+  "lon": 44.4222,
+  "confident": true,
+  "mentions": 296,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a217d18/babylon-1"
+ },
+ {
+  "id": "ninive",
+  "name": "Nínive",
+  "lat": 36.3594,
+  "lon": 43.1528,
+  "confident": true,
+  "mentions": 30,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a70fd5d/nineveh"
+ },
+ {
+  "id": "ur",
+  "name": "Ur dos caldeus",
+  "lat": 30.9622,
+  "lon": 46.1044,
+  "confident": false,
+  "mentions": 4,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a6cf75c/ur-1"
+ },
+ {
+  "id": "hara",
+  "name": "Harã",
+  "lat": 36.8644,
+  "lon": 39.0328,
+  "confident": false,
+  "mentions": 12,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a6d9af3/haran"
+ },
+ {
+  "id": "ramesses",
+  "name": "Ramessés",
+  "lat": 30.7994,
+  "lon": 31.8342,
+  "confident": false,
+  "mentions": 5,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a079b21/rameses"
+ },
+ {
+  "id": "sucote",
+  "name": "Sucote",
+  "lat": 30.5527,
+  "lon": 32.099,
+  "confident": false,
+  "mentions": 4,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/aa28709/succoth-2"
+ },
+ {
+  "id": "mara",
+  "name": "Mara",
+  "lat": 29.346,
+  "lon": 32.9428,
+  "confident": false,
+  "mentions": 5,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/ad3970d/marah"
+ },
+ {
+  "id": "elim",
+  "name": "Elim",
+  "lat": 29.2547,
+  "lon": 32.9158,
+  "confident": false,
+  "mentions": 4,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a2410c1/elim"
+ },
+ {
+  "id": "sinai",
+  "name": "Monte Sinai",
+  "lat": 28.5397,
+  "lon": 33.9733,
+  "confident": false,
+  "mentions": 30,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/abfba2a/mount-sinai"
+ },
+ {
+  "id": "cades",
+  "name": "Cades-Barneia",
+  "lat": 30.6483,
+  "lon": 34.4222,
+  "confident": false,
+  "mentions": 24,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/ac2cef0/kadesh-barnea"
+ },
+ {
+  "id": "nebo",
+  "name": "Monte Nebo",
+  "lat": 31.7667,
+  "lon": 35.75,
+  "confident": false,
+  "mentions": 2,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/aefaa2d/mount-nebo"
+ },
+ {
+  "id": "gilgal",
+  "name": "Gilgal",
+  "lat": 31.8819,
+  "lon": 35.46,
+  "confident": false,
+  "mentions": 33,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/ab94aea/gilgal-1"
+ },
+ {
+  "id": "mar-galileia",
+  "name": "Mar da Galileia",
+  "lat": 32.8189,
+  "lon": 35.59,
+  "confident": true,
+  "mentions": 10,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a562fcc/sea-of-galilee"
+ },
+ {
+  "id": "jordao",
+  "name": "Rio Jordão",
+  "lat": 31.7614,
+  "lon": 35.5583,
+  "confident": true,
+  "mentions": 202,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/ae686c9/jordan"
+ },
+ {
+  "id": "carmelo",
+  "name": "Monte Carmelo",
+  "lat": 32.6725,
+  "lon": 35.0233,
+  "confident": true,
+  "mentions": 18,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a3e21c6/mount-carmel"
+ },
+ {
+  "id": "silo",
+  "name": "Siló",
+  "lat": 32.0557,
+  "lon": 35.2895,
+  "confident": true,
+  "mentions": 37,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/aa4680a/shiloh"
+ },
+ {
+  "id": "betsaida",
+  "name": "Betsaida",
+  "lat": 32.9104,
+  "lon": 35.631,
+  "confident": false,
+  "mentions": 3,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a9fc13a/bethsaida-2"
+ },
+ {
+  "id": "cana",
+  "name": "Caná",
+  "lat": 32.8222,
+  "lon": 35.3027,
+  "confident": false,
+  "mentions": 4,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a031bda/cana"
+ },
+ {
+  "id": "emaus",
+  "name": "Emaús",
+  "lat": 31.7929,
+  "lon": 35.1642,
+  "confident": false,
+  "mentions": 3,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/ae7274b/emmaus"
+ },
+ {
+  "id": "getsemani",
+  "name": "Getsêmani",
+  "lat": 31.7794,
+  "lon": 35.2394,
+  "confident": true,
+  "mentions": 2,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a42418f/gethsemane"
+ },
+ {
+  "id": "susa",
+  "name": "Susã",
+  "lat": 32.1892,
+  "lon": 48.2578,
+  "confident": true,
+  "mentions": 20,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a033b84/susa"
+ },
+ {
+  "id": "patmos",
+  "name": "Patmos",
+  "lat": 37.325,
+  "lon": 26.5417,
+  "confident": true,
+  "mentions": 1,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a8f60f3/patmos"
+ },
+ {
+  "id": "selevcia",
+  "name": "Selêucia",
+  "lat": 36.124,
+  "lon": 35.922,
+  "confident": true,
+  "mentions": 1,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a6d306d/seleucia"
+ },
+ {
+  "id": "atalia",
+  "name": "Atália",
+  "lat": 36.8813,
+  "lon": 30.7036,
+  "confident": true,
+  "mentions": 2,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/ac744c1/attalia"
+ },
+ {
+  "id": "neapolis",
+  "name": "Neápolis",
+  "lat": 40.935,
+  "lon": 24.415,
+  "confident": true,
+  "mentions": 1,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a6a7150/neapolis"
+ },
+ {
+  "id": "mirra",
+  "name": "Mirra",
+  "lat": 36.2592,
+  "lon": 29.9853,
+  "confident": true,
+  "mentions": 1,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/aa4b3e2/myra"
+ },
+ {
+  "id": "bons-portos",
+  "name": "Bons Portos",
+  "lat": 34.9297,
+  "lon": 24.8003,
+  "confident": true,
+  "mentions": 2,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/aae626a/fair-havens"
+ },
+ {
+  "id": "siracusa",
+  "name": "Siracusa",
+  "lat": 37.0639,
+  "lon": 15.2931,
+  "confident": true,
+  "mentions": 1,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a1e3697/syracuse"
+ },
+ {
+  "id": "regio",
+  "name": "Régio",
+  "lat": 38.1088,
+  "lon": 15.6441,
+  "confident": true,
+  "mentions": 1,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a63bb26/rhegium"
+ },
+ {
+  "id": "puteoli",
+  "name": "Putéoli",
+  "lat": 40.8261,
+  "lon": 14.1206,
+  "confident": true,
+  "mentions": 1,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a4488e9/puteoli"
+ },
+ {
+  "id": "ptolemaida",
+  "name": "Ptolemaida",
+  "lat": 32.9214,
+  "lon": 35.0692,
+  "confident": true,
+  "mentions": 1,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/abc2af0/ptolemais"
+ },
+ {
+  "id": "assos",
+  "name": "Assôs",
+  "lat": 39.4906,
+  "lon": 26.3367,
+  "confident": true,
+  "mentions": 2,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/a0a2ca7/assos"
+ },
+ {
+  "id": "egito",
+  "name": "Egito",
+  "lat": 30.1294,
+  "lon": 31.3075,
+  "confident": true,
+  "mentions": 658,
+  "sourceUrl": "https://www.openbible.info/geo/ancient/af301ca/egypt"
+ }
+]

@@ -40,7 +40,15 @@ public static class SampleBibleSeed
                 Code = "pt-pd-sample",
                 Name = "Amostra PT (domínio público)",
                 Description = "Texto curto para desenvolvimento — importe versão completa licenciada adequadamente.",
-                IsActive = true
+                IsActive = true,
+                LicenseName = "Amostra para desenvolvimento",
+                SourceName = "Seed local",
+                CopyrightNotice = "Trechos curtos apenas para desenvolvimento; substitua por conteúdo licenciado antes de produção.",
+                AttributionRequired = false,
+                ShareAlikeRequired = false,
+                AllowCommercialUse = false,
+                AllowDerivatives = false,
+                ImportedAtUtc = DateTime.UtcNow
             },
             new BibleVersion
             {
@@ -49,7 +57,17 @@ public static class SampleBibleSeed
                 Code = "web-sample",
                 Name = "World English Bible (amostra)",
                 Description = "Trechos de exemplo; WEB é domínio público.",
-                IsActive = true
+                IsActive = true,
+                LicenseName = "Public Domain",
+                LicenseUrl = "https://ebible.org/web/",
+                SourceName = "World English Bible",
+                SourceUrl = "https://ebible.org/web/",
+                CopyrightNotice = "World English Bible sample text for development.",
+                AttributionRequired = false,
+                ShareAlikeRequired = false,
+                AllowCommercialUse = true,
+                AllowDerivatives = true,
+                ImportedAtUtc = DateTime.UtcNow
             });
 
         db.Books.Add(new Book

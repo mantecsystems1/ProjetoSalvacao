@@ -1,15 +1,24 @@
+using System.Text.Json.Serialization;
 using BibliaOnline.Application.Abstractions;
 using BibliaOnline.Application.Dtos;
+using BibliaOnline.Infrastructure.Persistence;
 using BibliaOnline.Infrastructure.Search;
 using Meilisearch;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System.Text.RegularExpressions;
 
 namespace BibliaOnline.Infrastructure.Services;
 
-public sealed class VerseSearchService(IOptions<MeilisearchOptions> options, ILogger<VerseSearchService> log) : IVerseSearchService
+public sealed class VerseSearchService(
+    MeilisearchClient client,
+    AppDbContext db,
+    IMemoryCache cache,
+    IOptions<MeilisearchOptions> options,
+    ILogger<VerseSearchService> log) : IVerseSearchService
 {
+    private const string BookNamesCacheKey = "search:book-names";
     private readonly MeilisearchOptions _opt = options.Value;
 
     public async Task<SearchResultDto> SearchAsync(string query, Guid? bibleVersionId, int page, int pageSize, CancellationToken ct = default)
@@ -21,12 +30,9 @@ public sealed class VerseSearchService(IOptions<MeilisearchOptions> options, ILo
         if (q.Length < 2)
             return new SearchResultDto(Array.Empty<SearchHitDto>(), page, pageSize, HasMore: false);
 
-        var (searchText, chapterFilter, verseFilter) = ParseReferenceQuery(q);
-
         try
         {
-            var client = new MeilisearchClient(_opt.Url, _opt.ApiKey);
-            var index = client.Index(_opt.VersesIndex);
+            var reference = ReferenceQueryParser.TryParse(q, await GetBookSlugsByNameAsync(ct));
 
             var sq = new SearchQuery
             {
@@ -41,23 +47,32 @@ public sealed class VerseSearchService(IOptions<MeilisearchOptions> options, ILo
             if (bibleVersionId.HasValue)
                 filters.Add($"bibleVersionId = \"{bibleVersionId.Value}\"");
 
-            if (chapterFilter.HasValue)
-                filters.Add($"chapterNumber = {chapterFilter.Value}");
-
-            if (verseFilter.HasValue)
-                filters.Add($"verseNumber = {verseFilter.Value}");
+            string searchText;
+            if (reference is not null)
+            {
+                // Referência: busca vazia com filtro exato, na ordem do texto bíblico.
+                searchText = string.Empty;
+                filters.Add($"bookSlug = \"{reference.BookSlug}\"");
+                filters.Add($"chapterNumber = {reference.Chapter}");
+                if (reference.Verse.HasValue)
+                    filters.Add($"verseNumber = {reference.Verse.Value}");
+                sq.Sort = new[] { "chapterNumber:asc", "verseNumber:asc" };
+            }
+            else
+            {
+                searchText = q;
+            }
 
             if (filters.Count > 0)
                 sq.Filter = string.Join(" AND ", filters);
 
-            var result = await index.SearchAsync<VerseDocument>(searchText, sq, ct);
-            var hits = result.Hits ?? Array.Empty<VerseDocument>();
+            var result = await client.Index(_opt.VersesIndex).SearchAsync<VerseHit>(searchText, sq, ct);
+            var hits = result.Hits ?? Array.Empty<VerseHit>();
             var list = new List<SearchHitDto>(hits.Count);
 
             foreach (var h in hits)
             {
-                if (!Guid.TryParse(h.BibleVersionId, out var vid) ||
-                    !Guid.TryParse(h.BookId, out var bid))
+                if (!Guid.TryParse(h.BibleVersionId, out var vid) || !Guid.TryParse(h.BookId, out var bid))
                     continue;
 
                 list.Add(new SearchHitDto(
@@ -69,29 +84,60 @@ public sealed class VerseSearchService(IOptions<MeilisearchOptions> options, ILo
                     h.ChapterNumber,
                     h.VerseNumber,
                     h.Text,
-                    Formatted: null));
+                    Formatted: reference is null ? h.Formatted?.Text : null));
             }
 
             return new SearchResultDto(list, page, pageSize, hits.Count == pageSize);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            log.LogWarning(ex, "Meilisearch indisponível; retornando resultados vazios.");
-            return new SearchResultDto(Array.Empty<SearchHitDto>(), page, pageSize, HasMore: false);
+            log.LogWarning(ex, "Meilisearch indisponível ao buscar por {Query}.", q);
+            return new SearchResultDto(
+                Array.Empty<SearchHitDto>(),
+                page,
+                pageSize,
+                HasMore: false,
+                IsAvailable: false,
+                Message: "Busca temporariamente indisponível.");
         }
     }
 
-    private static (string Query, int? Chapter, int? Verse) ParseReferenceQuery(string query)
+    /// <summary>Nome normalizado ("joao", "1 corintios", "john", "1 corinthians") → slug do livro. Fica 1 hora em memória.</summary>
+    private async Task<IReadOnlyDictionary<string, string>> GetBookSlugsByNameAsync(CancellationToken ct)
     {
-        var trimmed = query.Trim();
-        var match = Regex.Match(trimmed, @"^(.+?)\s+(\d+)(?::|\s+)?(\d+)?$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
-        if (!match.Success)
-            return (trimmed, null, null);
+        if (cache.TryGetValue(BookNamesCacheKey, out IReadOnlyDictionary<string, string>? cached) && cached is not null)
+            return cached;
 
-        var bookPart = match.Groups[1].Value.Trim();
-        var chapter = int.Parse(match.Groups[2].Value);
-        var verse = match.Groups[3].Success ? int.Parse(match.Groups[3].Value) as int? : null;
+        var titles = await db.BookTitles.AsNoTracking()
+            .Select(t => new { t.Title, t.Book.Slug })
+            .ToListAsync(ct);
 
-        return (string.IsNullOrWhiteSpace(bookPart) ? trimmed : bookPart, chapter, verse);
+        var map = new Dictionary<string, string>();
+        foreach (var t in titles)
+        {
+            map.TryAdd(ReferenceQueryParser.NormalizeBookName(t.Title), t.Slug);
+            map.TryAdd(ReferenceQueryParser.NormalizeBookName(t.Slug), t.Slug);
+        }
+
+        cache.Set(BookNamesCacheKey, (IReadOnlyDictionary<string, string>)map, TimeSpan.FromHours(1));
+        return map;
+    }
+
+    private sealed class VerseHit
+    {
+        [JsonPropertyName("bibleVersionId")] public string BibleVersionId { get; set; } = string.Empty;
+        [JsonPropertyName("versionCode")] public string VersionCode { get; set; } = string.Empty;
+        [JsonPropertyName("bookId")] public string BookId { get; set; } = string.Empty;
+        [JsonPropertyName("bookSlug")] public string BookSlug { get; set; } = string.Empty;
+        [JsonPropertyName("bookTitle")] public string BookTitle { get; set; } = string.Empty;
+        [JsonPropertyName("chapterNumber")] public int ChapterNumber { get; set; }
+        [JsonPropertyName("verseNumber")] public int VerseNumber { get; set; }
+        [JsonPropertyName("text")] public string Text { get; set; } = string.Empty;
+        [JsonPropertyName("_formatted")] public FormattedText? Formatted { get; set; }
+    }
+
+    private sealed class FormattedText
+    {
+        [JsonPropertyName("text")] public string? Text { get; set; }
     }
 }

@@ -10,9 +10,11 @@
 **/out/
 **/dist/
 **/coverage/
+imports/raw/**/*.zip
 .DS_Store
 Thumbs.db
 frontend/public/sw.js
 frontend/public/sw.js.map
 frontend/public/workbox-*.js
 frontend/public/workbox-*.js.map
+imports/output/
