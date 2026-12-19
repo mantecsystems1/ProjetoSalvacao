@@ -8,7 +8,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-biblia_dev}
       POSTGRES_DB: ${POSTGRES_DB:-biblia_online}
     ports:
-      - "5432:5432"
+      # Só na máquina local: não exponha o banco para a rede.
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -25,7 +26,8 @@ services:
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-dev_master_key_change_me}
       MEILI_NO_ANALYTICS: "true"
     ports:
-      - "7700:7700"
+      # Só na máquina local: não exponha o Meilisearch para a rede.
+      - "127.0.0.1:7700:7700"
     volumes:
       - meili_data:/meili_data
     command: ["meilisearch", "--http-addr", "0.0.0.0:7700"]

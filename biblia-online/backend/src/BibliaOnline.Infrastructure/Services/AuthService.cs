@@ -13,11 +13,15 @@ public sealed class AuthService(AppDbContext db, IJwtTokenIssuer jwt) : IAuthSer
     // nos dois casos e não revelar quais e-mails estão cadastrados.
     private static readonly string DummyHash = BCrypt.Net.BCrypt.HashPassword("biblia-online-dummy-password");
 
+    // Mensagem única para cadastro recusado por e-mail repetido, sem confirmar o e-mail na resposta.
+    private const string RegisterRejectedMessage =
+        "Não foi possível concluir o cadastro. Se você já tem conta, entre com seu e-mail e senha.";
+
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
     {
         var normalized = request.Email.Trim().ToLowerInvariant();
         if (await db.Users.AnyAsync(u => u.Email == normalized, ct))
-            throw new InvalidOperationException("Email já cadastrado.");
+            throw new InvalidOperationException(RegisterRejectedMessage);
 
         var user = new UserAccount
         {
@@ -34,7 +38,7 @@ public sealed class AuthService(AppDbContext db, IJwtTokenIssuer jwt) : IAuthSer
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
             // Dois cadastros simultâneos com o mesmo e-mail.
-            throw new InvalidOperationException("Email já cadastrado.");
+            throw new InvalidOperationException(RegisterRejectedMessage);
         }
 
         return Issue(user);
